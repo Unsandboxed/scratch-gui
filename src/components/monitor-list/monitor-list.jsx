@@ -4,50 +4,42 @@ import Box from '../box/box.jsx';
 import Monitor from '../../containers/monitor.jsx';
 import PropTypes from 'prop-types';
 import {stageSizeToTransform} from '../../lib/screen-utils';
-import {sanitizeVariableValue} from '../../lib/json-utils';
 
 import styles from './monitor-list.css';
 
 const MonitorList = props => (
     <Box
         // Use static `monitor-overlay` class for bounds of draggables
-        className={classNames(styles.monitorList, 'monitor-overlay')}
+        className={classNames(styles.monitorList, 'monitor-overlay', styles.monitorListScaler)}
         style={{
-            width: props.stageSize.width,
-            height: props.stageSize.height
+            width: props.stageSize.widthDefault,
+            height: props.stageSize.heightDefault,
+            ...stageSizeToTransform(props.stageSize)
         }}
     >
-        <Box
-            className={styles.monitorListScaler}
-            style={stageSizeToTransform(props.stageSize)}
-        >
-            {props.monitors && props.monitors.valueSeq().filter(m => m.visible)
-                .map(monitorData => (
-                    <Monitor
-                        draggable={props.draggable}
-                        height={monitorData.height}
-                        id={monitorData.id}
-                        isDiscrete={monitorData.isDiscrete}
-                        key={monitorData.id}
-                        max={monitorData.sliderMax}
-                        min={monitorData.sliderMin}
-                        mode={monitorData.mode}
-                        opcode={monitorData.opcode}
-                        params={monitorData.params}
-                        spriteName={monitorData.spriteName}
-                        targetId={monitorData.targetId}
-                        value={sanitizeVariableValue(
-                            monitorData.value,
-                            monitorData.mode
-                        )}
-                        width={monitorData.width}
-                        x={monitorData.x}
-                        y={monitorData.y}
-                        locked={monitorData.locked}
-                        onDragEnd={props.onMonitorChange}
-                    />
-                ))}
-        </Box>
+        {props.monitors && props.monitors.valueSeq().filter(m => m.visible)
+            .map(monitorData => (
+                <Monitor
+                    draggable={props.draggable}
+                    height={monitorData.height}
+                    id={monitorData.id}
+                    isDiscrete={monitorData.isDiscrete}
+                    key={monitorData.id}
+                    max={monitorData.sliderMax}
+                    min={monitorData.sliderMin}
+                    mode={monitorData.mode}
+                    opcode={monitorData.opcode}
+                    params={monitorData.params}
+                    spriteName={monitorData.spriteName}
+                    targetId={monitorData.targetId}
+                    width={monitorData.width}
+                    x={monitorData.x}
+                    y={monitorData.y}
+                    locked={monitorData.locked}
+                    stageSize={props.stageSize}
+                    onDragEnd={props.onMonitorChange}
+                />
+            ))}
     </Box>
 );
 
@@ -61,7 +53,8 @@ MonitorList.propTypes = {
         width: PropTypes.number,
         height: PropTypes.number,
         widthDefault: PropTypes.number,
-        heightDefault: PropTypes.number
+        heightDefault: PropTypes.number,
+        scale: PropTypes.number
     }).isRequired
 };
 

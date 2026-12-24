@@ -1,33 +1,34 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import VM from 'scratch-vm';
+import ScalarMonitorValue from '../../containers/scalar-monitor-value.jsx';
 import styles from './monitor.css';
 
-const LargeMonitor = ({categoryColor, value, editing, onEditDone}) => (
-    <span>{!editing && <div className={styles.largeMonitor}>
-        <div
+const LargeMonitor = ({categoryColor, id, vm, editing, onEditDone}) => (
+    <div className={styles.largeMonitor}>
+        <ScalarMonitorValue
+            editing={editing}
+            onEditDone={onEditDone}
             className={styles.largeValue}
+            id={id}
             style={{
                 background: categoryColor.background,
                 color: categoryColor.text
             }}
-        >
-            {value}
-        </div>
-    </div>}
-   {editing && <input defaultValue={value} onKeyDown={
-       e => e.which === 13 && onEditDone((e.srcElement || e.target).value)
-   } />}</span>
+            vm={vm}
+        />
+    </div>
 );
 
 LargeMonitor.propTypes = {
+    editing: PropTypes.bool,
+    onEditDone: PropTypes.func,
     categoryColor: PropTypes.shape({
         background: PropTypes.string.isRequired,
         text: PropTypes.string.isRequired
     }).isRequired,
-    value: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.number
-    ])
+    id: PropTypes.string.isRequired,
+    vm: PropTypes.instanceOf(VM).isRequired
 };
 
 export default LargeMonitor;

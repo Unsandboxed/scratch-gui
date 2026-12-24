@@ -1,5 +1,5 @@
 import LazyScratchBlocks from './tw-lazy-scratch-blocks';
-import {defaultBlockColors} from './themes';
+import {blockColors as defaultBlockColors} from './themes/blocks/three.js';
 
 const categorySeparator = '<sep gap="36"/>';
 
@@ -12,7 +12,6 @@ const translate = (id, english) => {
     return english;
 };
 
-/* eslint-disable no-unused-vars */
 const motion = function (isInitialSetup, isStage, targetId, colors) {
     const stageSelected = translate(
         'MOTION_STAGE_SELECTED',
@@ -1072,7 +1071,6 @@ const extraUnsandboxedBlocks = `
   <field name="VALUE">is Unsandboxed?</field><mutation ${usbBlocksColours}></mutation>
 </block>
 `;
-/* eslint-enable no-unused-vars */
 
 const xmlOpen = '<xml style="display: none">';
 const xmlClose = '</xml>';

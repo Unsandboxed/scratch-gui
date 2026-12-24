@@ -467,7 +467,6 @@ export const galleryLoading = {
     insetColor: '#FF4C4C',
     description: (
         <FormattedMessage
-            // eslint-disable-next-line max-len
             defaultMessage="Loading extension gallery..."
             description="Appears while loading extension list from the custom extension gallery"
             id="tw.extensionGallery.loading"
@@ -495,7 +494,6 @@ export const galleryMore = {
     insetColor: '#FF4C4C',
     description: (
         <FormattedMessage
-            // eslint-disable-next-line max-len
             defaultMessage="Learn more about extensions at extensions.turbowarp.org."
             description="Appears after the extension list from the gallery was loaded successfully"
             id="tw.extensionGallery.more"
@@ -523,7 +521,6 @@ export const galleryError = {
     insetColor: '#FF4C4C',
     description: (
         <FormattedMessage
-            // eslint-disable-next-line max-len
             defaultMessage="Error loading extension gallery. Visit extensions.turbowarp.org to find more extensions."
             description="Appears when an error occurred loading extension list from the custom extension gallery"
             id="tw.extensionGallery.error"
