@@ -1,7 +1,7 @@
 import projectData from './project-data';
 
 /* eslint-disable import/no-unresolved */
-import overrideDefaultProject from '!arraybuffer-loader!./override-default-project.sb3';
+import overrideDefaultProject from '!!arraybuffer-loader!./override-default-project.sb3';
 
 import * as assets from './assets';
 

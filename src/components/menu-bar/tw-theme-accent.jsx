@@ -131,7 +131,6 @@ const AccentThemeMenu = ({
                     key={item}
                     id={item}
                     isSelected={theme.accent === item}
-                    // eslint-disable-next-line react/jsx-no-bind
                     onClick={() => onChangeTheme(theme.set('accent', item))}
                 />
             ))}

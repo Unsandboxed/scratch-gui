@@ -14,11 +14,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/* eslint-disable import/no-commonjs */
-/* eslint-disable import/no-nodejs-modules */
-/* eslint-disable no-console */
-/* global __dirname */
-
 const fs = require('fs');
 const childProcess = require('child_process');
 const rimraf = require('rimraf');
@@ -105,6 +100,19 @@ const matchAll = (str, regex) => {
     return matches;
 };
 
+const includePolyfills = (contents, newPath) => {
+    if (contents.includes('EventTarget')) {
+        const eventTargetPath = pathUtil.relative(
+            pathUtil.dirname(newPath),
+            pathUtil.resolve(__dirname, 'event-target.js')
+        )
+            .split(pathUtil.sep)
+            .join('/');
+        contents = `import EventTarget from "${eventTargetPath}"; /* inserted by pull.js */\n\n${contents}`;
+    }
+    return contents;
+};
+
 const includeImportedLibraries = contents => {
     // Parse things like:
     // import { normalizeHex, getHexRegex } from "../../libraries/normalize-color.js";
@@ -112,13 +120,13 @@ const includeImportedLibraries = contents => {
     // import "../../libraries/thirdparty/cs/chart.min.js";
     const matches = matchAll(
         contents,
-        /import +(?:(?:{.*}|.*) +from +)?["']\.\.\/\.\.\/libraries\/([\w\d_./-]+(?:\.esm)?\.js)["'];/g
+        /import +(?:(?:{.*}|.*) +from +)?["'](?:\.\.\/)+libraries\/([\w\d_./-]+(?:\.esm)?\.js)["'];/g
     );
     for (const match of matches) {
         const libraryFile = match[1];
         const oldLibraryPath = pathUtil.resolve(__dirname, 'ScratchAddons', 'libraries', libraryFile);
         const newLibraryPath = pathUtil.resolve(__dirname, 'libraries', libraryFile);
-        const libraryContents = fs.readFileSync(oldLibraryPath, 'utf-8');
+        const libraryContents = includePolyfills(fs.readFileSync(oldLibraryPath, 'utf-8'), newLibraryPath);
         const newLibraryDirName = pathUtil.dirname(newLibraryPath);
         fs.mkdirSync(newLibraryDirName, {
             recursive: true
@@ -127,25 +135,16 @@ const includeImportedLibraries = contents => {
     }
 };
 
-const includePolyfills = contents => {
-    if (contents.includes('EventTarget')) {
-        contents = `import EventTarget from "../../event-target.js"; /* inserted by pull.js */\n\n${contents}`;
-    }
-    return contents;
-};
-
 const detectUnimplementedAPIs = (addonId, contents) => {
     if (contents.includes('data-addon-id')) {
         console.warn(`Warning: ${addonId} seems to use data-addon-id. It should use [data-addons*=...] instead.`);
     }
 
     if (contents.includes('addon.self.dir')) {
-        // eslint-disable-next-line max-len
         console.warn(`Warning: ${addonId} contains un-rewritten addon.self.dir. It or this script should be modified so that it will be rewritten.`);
     }
 
     if (contents.includes('addon.self.lib')) {
-        // eslint-disable-next-line max-len
         console.warn(`Warning: ${addonId} contains un-rewritten addon.self.lib. It should use modern ES6 import statements.`);
     }
 };
@@ -260,12 +259,12 @@ const generateRuntimeEntry = (id, manifest, assets) => {
 
     for (const userstyle of manifest.userstyles || []) {
         const src = userstyle.url;
-        const importName = importSection.add(`!css-loader!./${src}`, 'css');
+        const importName = importSection.add(`!!css-loader?{"sourceMap":false}!./${src}`, 'css');
         exportSection += `  ${JSON.stringify(src)}: ${importName},\n`;
     }
 
     for (const assetName of assets) {
-        const importName = importSection.add(`!url-loader!./${assetName}`, 'asset');
+        const importName = importSection.add(`!!url-loader!./${assetName}`, 'asset');
         exportSection += `  ${JSON.stringify(assetName)}: ${importName},\n`;
     }
 
@@ -312,7 +311,7 @@ const processAddon = (id, oldDirectory, newDirectory) => {
 
             if (file.endsWith('.js')) {
                 includeImportedLibraries(contents);
-                contents = includePolyfills(contents);
+                contents = includePolyfills(contents, newPath);
                 contents = rewriteAssetImports(contents);
             }
 
@@ -407,7 +406,6 @@ const generateEntries = (items, callback) => {
     for (const i of items) {
         const {src, name, type} = callback(i);
         if (type === 'lazy-import') {
-            // eslint-disable-next-line max-len
             exportSection += `  ${JSON.stringify(i)}: () => import(/* webpackChunkName: ${JSON.stringify(name)} */ ${JSON.stringify(src)}),\n`;
         } else if (type === 'lazy-require') {
             exportSection += `  ${JSON.stringify(i)}: () => require(${JSON.stringify(src)}),\n`;
