@@ -2,6 +2,7 @@ const defaultsDeep = require('lodash.defaultsdeep');
 const fs = require('fs');
 const path = require('path');
 const webpack = require('webpack');
+const browserLibs = require('node-libs-browser');
 
 // Plugins
 const CopyWebpackPlugin = require('copy-webpack-plugin');
@@ -80,6 +81,12 @@ const base = {
     ],
     resolve: {
         symlinks: false,
+        fallback: {
+            zlib: browserLibs.zlib,
+            stream: browserLibs.stream,
+            assert: browserLibs.assert,
+            util: browserLibs.util
+        },
         alias: {
             'scratch-render-fonts$': '@turbowarp/scratch-render-fonts',
             'text-encoding$': path.resolve(__dirname, 'src/lib/tw-text-encoder')
@@ -174,6 +181,9 @@ const base = {
         }]
     },
     plugins: [
+        new webpack.ProvidePlugin({
+            process: browserLibs.process
+        }),
         new CopyWebpackPlugin({
             patterns: [
                 {
