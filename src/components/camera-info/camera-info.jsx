@@ -17,8 +17,8 @@ import styles from './camera-info.css';
 
 import xIcon from './icon--x.svg';
 import yIcon from './icon--y.svg';
-import centerIcon from '!../../lib/tw-recolor/build!./icon--center.svg';
-import centerOnTargetIcon from '!../../lib/tw-recolor/build!./icon--center-on-target.svg';
+import centerIcon from '!!../../lib/tw-recolor/build!./icon--center.svg';
+import centerOnTargetIcon from '!!../../lib/tw-recolor/build!./icon--center-on-target.svg';
 import ToggleButtons from '../toggle-buttons/toggle-buttons.jsx';
 
 const BufferedInput = BufferedInputHOC(Input);
