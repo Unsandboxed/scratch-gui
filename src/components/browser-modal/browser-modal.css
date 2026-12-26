@@ -11,6 +11,8 @@
     bottom: 0;
     z-index: $z-index-modal;
     background-color: $ui-modal-overlay;
+    backdrop-filter: var(--tw-modal-backdrop-filter, blur(3px));
+    -webkit-backdrop-filter: var(--tw-modal-backdrop-filter, blur(3px));
 }
 
 .modal-content {

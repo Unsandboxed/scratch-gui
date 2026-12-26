@@ -45,6 +45,7 @@ const StageSelector = props => {
         fileInputRef,
         intl,
         selected,
+        stageOnLeft,
         raised,
         receivedBlocks,
         url,
@@ -62,6 +63,7 @@ const StageSelector = props => {
         <Box
             className={classNames(styles.stageSelector, {
                 [styles.isSelected]: selected,
+                [styles.stageOnLeft]: stageOnLeft,
                 [styles.raised]: raised || dragOver,
                 [styles.receivedBlocks]: receivedBlocks
             })}
@@ -147,6 +149,7 @@ StageSelector.propTypes = {
     raised: PropTypes.bool.isRequired,
     receivedBlocks: PropTypes.bool.isRequired,
     selected: PropTypes.bool.isRequired,
+    stageOnLeft: PropTypes.bool,
     url: PropTypes.string
 };
 

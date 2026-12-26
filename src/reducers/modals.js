@@ -19,6 +19,11 @@ const MODAL_FONTS = 'fontsModal';
 const MODAL_UNKNOWN_PLATFORM = 'unknownPlatformModal';
 const MODAL_INVALID_PROJECT = 'invalidProjectModal';
 
+const SETTINGS_MODAL_CATEGORY_PROJECT = 'project';
+const SETTINGS_MODAL_CATEGORY_APPEARANCE = 'appearance';
+const SETTINGS_MODAL_CATEGORY_BLOCKS = 'blocks';
+const SETTINGS_MODAL_CATEGORY_ADDONS = 'addons';
+
 const initialState = {
     [MODAL_BACKDROP_LIBRARY]: false,
     [MODAL_COSTUME_LIBRARY]: false,
@@ -32,6 +37,7 @@ const initialState = {
     [MODAL_TIPS_LIBRARY]: false,
     [MODAL_USERNAME]: false,
     [MODAL_SETTINGS]: false,
+    settingsModalCategory: SETTINGS_MODAL_CATEGORY_PROJECT,
     [MODAL_CUSTOM_EXTENSION]: false,
     [MODAL_RESTORE_POINTS]: false,
     [MODAL_FONTS]: false,
@@ -45,7 +51,9 @@ const reducer = function (state, action) {
     case OPEN_MODAL:
         return Object.assign({}, state, {
             [action.modal]: true
-        });
+        }, action.modal === MODAL_SETTINGS ? {
+            settingsModalCategory: action.category || SETTINGS_MODAL_CATEGORY_PROJECT
+        } : {});
     case CLOSE_MODAL:
         return Object.assign({}, state, {
             [action.modal]: false
@@ -99,8 +107,12 @@ const openTipsLibrary = function () {
 const openUsernameModal = function () {
     return openModal(MODAL_USERNAME);
 };
-const openSettingsModal = function () {
-    return openModal(MODAL_SETTINGS);
+const openSettingsModal = function (category = SETTINGS_MODAL_CATEGORY_PROJECT) {
+    return {
+        type: OPEN_MODAL,
+        modal: MODAL_SETTINGS,
+        category
+    };
 };
 const openCustomExtensionModal = function () {
     return openModal(MODAL_CUSTOM_EXTENSION);
@@ -183,6 +195,10 @@ export {
     openConnectionModal,
     openUsernameModal,
     openSettingsModal,
+    SETTINGS_MODAL_CATEGORY_PROJECT,
+    SETTINGS_MODAL_CATEGORY_APPEARANCE,
+    SETTINGS_MODAL_CATEGORY_BLOCKS,
+    SETTINGS_MODAL_CATEGORY_ADDONS,
     openCustomExtensionModal,
     openRestorePointModal,
     openFontsModal,

@@ -44,6 +44,14 @@ import AddonHooks from '../addons/hooks.js';
 import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import {findTopBlock} from '../lib/backpack/code-payload.js';
 import {gentlyRequestPersistentStorage} from '../lib/tw-persistent-storage.js';
+import {
+    motionIsReduced,
+    readLastToolboxCategorySetting,
+    readLegacyToolboxSetting,
+    readRememberToolboxCategorySetting,
+    setFlyoutHoverOverflow,
+    writeLastToolboxCategorySetting
+} from '../lib/tw-ui-preferences';
 
 // TW: Strings we add to scratch-blocks are localized here
 const messages = defineMessages({
@@ -82,10 +90,29 @@ const DroppableBlocks = DropAreaHOC([
     DragConstants.BACKPACK_CODE
 ])(BlocksComponent);
 
+const BLOCKLY_FEATURE_FLAGS_STORAGE_KEY = 'tw:blocklyFeatureFlags';
+
+const readPersistedBlocklyFeatureFlags = () => {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    try {
+        const raw = window.localStorage.getItem(BLOCKLY_FEATURE_FLAGS_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) {
+        return null;
+    }
+};
+
 class Blocks extends React.Component {
     constructor (props) {
         super(props);
         this.ScratchBlocks = VMScratchBlocks(props.vm, false);
+
+        const persistedFeatureFlags = readPersistedBlocklyFeatureFlags();
+        this.ScratchBlocks.FeatureFlags = Object.assign(this.ScratchBlocks.FeatureFlags || {}, persistedFeatureFlags, {
+            enableModernFlyoutVisibilityAnimation: !motionIsReduced()
+        });
 
         window.ScratchBlocks = this.ScratchBlocks;
         AddonHooks.blockly = this.ScratchBlocks;
@@ -169,7 +196,16 @@ class Blocks extends React.Component {
             Blocks.defaultOptions
         );
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+        setFlyoutHoverOverflow(this.workspace.getFlyout(),
+            this.ScratchBlocks.FeatureFlags.enableFlyoutHoverOverflow !== false);
         AddonHooks.blocklyWorkspace = this.workspace;
+
+        if (readRememberToolboxCategorySetting()) {
+            const rememberedCategory = readLastToolboxCategorySetting();
+            if (rememberedCategory && this.workspace.toolbox_ && this.workspace.toolbox_.setSelectedCategoryById) {
+                this.workspace.toolbox_.setSelectedCategoryById(rememberedCategory);
+            }
+        }
 
         // Register buttons under new callback keys for creating variables,
         // lists, and procedures from extensions.
@@ -238,6 +274,7 @@ class Blocks extends React.Component {
         return (
             this.state.prompt !== nextState.prompt ||
             this.props.isVisible !== nextProps.isVisible ||
+            this.props.legacyToolbox !== nextProps.legacyToolbox ||
             this._renderedToolboxXML !== nextProps.toolboxXML ||
             this.props.extensionLibraryVisible !== nextProps.extensionLibraryVisible ||
             this.props.customProceduresVisible !== nextProps.customProceduresVisible ||
@@ -248,6 +285,10 @@ class Blocks extends React.Component {
         );
     }
     componentDidUpdate (prevProps) {
+        if (this.props.legacyToolbox !== prevProps.legacyToolbox) {
+            const toolboxXML = this.getToolboxXML();
+            if (toolboxXML) this.props.updateToolboxState(toolboxXML);
+        }
         // If any modals are open, call hideChaff to close z-indexed field editors
         if (this.props.anyModalVisible && !prevProps.anyModalVisible) {
             this.ScratchBlocks.hideChaff();
@@ -408,6 +449,11 @@ class Blocks extends React.Component {
 
         const categoryId = this.workspace.toolbox_.getSelectedCategoryId();
         const offset = this.workspace.toolbox_.getCategoryScrollOffset();
+
+        if (readRememberToolboxCategorySetting() && categoryId) {
+            writeLastToolboxCategorySetting(categoryId);
+        }
+
         this.workspace.updateToolbox(this.props.toolboxXML);
         this._renderedToolboxXML = this.props.toolboxXML;
 
@@ -614,9 +660,22 @@ class Blocks extends React.Component {
 
         if (this.props.vm.editingTarget && this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]) {
             const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
+            const zoomOptions = this.workspace && this.workspace.options && this.workspace.options.zoomOptions;
+            let restoredScale = Number(scale);
+            if (!Number.isFinite(restoredScale)) {
+                restoredScale = BLOCKS_DEFAULT_SCALE;
+            }
+            if (zoomOptions) {
+                if (Number.isFinite(zoomOptions.minScale)) {
+                    restoredScale = Math.max(restoredScale, zoomOptions.minScale);
+                }
+                if (Number.isFinite(zoomOptions.maxScale)) {
+                    restoredScale = Math.min(restoredScale, zoomOptions.maxScale);
+                }
+            }
             this.workspace.scrollX = scrollX;
             this.workspace.scrollY = scrollY;
-            this.workspace.scale = scale;
+            this.workspace.setScale(restoredScale);
             this.workspace.resize();
         }
 
@@ -811,6 +870,7 @@ class Blocks extends React.Component {
             onRequestCloseExtensionLibrary,
             onRequestCloseCustomProcedures,
             toolboxXML,
+            legacyToolbox,
             updateMetrics: updateMetricsProp,
             useCatBlocks,
             workspaceMetrics,
@@ -894,6 +954,7 @@ Blocks.propTypes = {
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     theme: PropTypes.instanceOf(Theme),
     toolboxXML: PropTypes.string,
+    legacyToolbox: PropTypes.bool,
     updateMetrics: PropTypes.func,
     updateToolboxState: PropTypes.func,
     useCatBlocks: PropTypes.bool,
@@ -937,6 +998,7 @@ const mapStateToProps = state => ({
     locale: state.locales.locale,
     messages: state.locales.messages,
     toolboxXML: state.scratchGui.toolbox.toolboxXML,
+    legacyToolbox: readLegacyToolboxSetting(),
     customProceduresVisible: state.scratchGui.customProcedures.active,
     workspaceMetrics: state.scratchGui.workspaceMetrics,
     useCatBlocks: isTimeTravel2020(state)

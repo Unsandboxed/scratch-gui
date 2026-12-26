@@ -42,7 +42,8 @@ import TWExtensionModals from '../../containers/tw-extension-modals.jsx';
 
 import {STAGE_SIZE_MODES, FIXED_WIDTH, UNCONSTRAINED_NON_STAGE_WIDTH} from '../../lib/layout-constants';
 import {resolveStageSize} from '../../lib/screen-utils';
-import {Theme} from '../../lib/themes';
+import {STYLE_MODERN, Theme} from '../../lib/themes';
+import {readStageOnLeftSetting} from '../../lib/tw-ui-preferences';
 
 import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-support-prober';
 
@@ -184,10 +185,12 @@ const GUIComponent = props => {
         showSaveFilePicker,
         soundsTabVisible,
         stageSizeMode,
+        stageOnLeft,
         targetIsStage,
         telemetryModalVisible,
         theme,
         tipsLibraryVisible,
+        uiPreferencesRevision,
         usernameModalVisible,
         settingsModalVisible,
         customExtensionModalVisible,
@@ -238,8 +241,21 @@ const GUIComponent = props => {
         onActivateTab(selectedIndex);
     };
 
+    const handleTabMouseDown = tabIndex => () => {
+        if (theme.style !== STYLE_MODERN) {
+            return;
+        }
+
+        onActivateTab(tabIndex);
+    };
+
+
+    // Used only to force rerenders when persisted UI preferences change.
+    void uiPreferencesRevision;
+
     return (<MediaQuery minWidth={unconstrainedWidth}>{isUnconstrained => {
         const stageSize = resolveStageSize(stageSizeMode, isUnconstrained);
+        const shouldReverseLayout = isRtl ? !stageOnLeft : stageOnLeft;
 
         const alwaysEnabledModals = (
             <React.Fragment>
@@ -288,6 +304,7 @@ const GUIComponent = props => {
             <Box
                 className={styles.pageWrapper}
                 dir={isRtl ? 'rtl' : 'ltr'}
+                data-theme-style={theme.style}
                 style={{
                     minWidth: 1024 + Math.max(0, customStageSize.width - 480),
                     minHeight: 640 + Math.max(0, customStageSize.height - 360)
@@ -387,7 +404,9 @@ const GUIComponent = props => {
                     onToggleLoginOpen={onToggleLoginOpen}
                 />
                 <Box className={styles.bodyWrapper}>
-                    <Box className={styles.flexWrapper}>
+                    <Box className={classNames(styles.flexWrapper, {
+                        [styles.flexWrapperReversed]: shouldReverseLayout
+                    })}>
                         <Box className={styles.editorWrapper}>
                             <Tabs
                                 forceRenderTabPanel
@@ -398,7 +417,10 @@ const GUIComponent = props => {
                                 onSelect={handleTabSelect}
                             >
                                 <TabList className={tabClassNames.tabList}>
-                                    <Tab className={tabClassNames.tab}>
+                                    <Tab
+                                        className={tabClassNames.tab}
+                                        onMouseDown={handleTabMouseDown(0)}
+                                    >
                                         <img
                                             draggable={false}
                                             src={codeIcon()}
@@ -411,6 +433,7 @@ const GUIComponent = props => {
                                     </Tab>
                                     <Tab
                                         className={tabClassNames.tab}
+                                        onMouseDown={handleTabMouseDown(1)}
                                         onClick={onActivateCostumesTab}
                                     >
                                         <img
@@ -433,6 +456,7 @@ const GUIComponent = props => {
                                     </Tab>
                                     <Tab
                                         className={tabClassNames.tab}
+                                        onMouseDown={handleTabMouseDown(2)}
                                         onClick={onActivateSoundsTab}
                                     >
                                         <img
@@ -449,6 +473,7 @@ const GUIComponent = props => {
                                         <Tab
                                             key={tab.id}
                                             className={tabClassNames.tab}
+                                            onMouseDown={handleTabMouseDown(tab.tabIndex)}
                                         >
                                             {tab.icon ? (
                                                 <img
@@ -463,7 +488,7 @@ const GUIComponent = props => {
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
                                         <Blocks
-                                            key={`${blocksId}/${theme.id}`}
+                                            key={`${blocksId}/${theme.blocks}/${theme.gui}/${theme.style}`}
                                             canUseCloud={canUseCloud}
                                             grow={1}
                                             isVisible={blocksTabVisible}
@@ -624,10 +649,12 @@ GUIComponent.propTypes = {
     showSaveFilePicker: PropTypes.func,
     soundsTabVisible: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
+    stageOnLeft: PropTypes.bool,
     targetIsStage: PropTypes.bool,
     telemetryModalVisible: PropTypes.bool,
     theme: PropTypes.instanceOf(Theme),
     tipsLibraryVisible: PropTypes.bool,
+    uiPreferencesRevision: PropTypes.number,
     usernameModalVisible: PropTypes.bool,
     settingsModalVisible: PropTypes.bool,
     customExtensionModalVisible: PropTypes.bool,
@@ -658,12 +685,15 @@ GUIComponent.defaultProps = {
     isTotallyNormal: false,
     loading: false,
     showComingSoon: false,
+    stageOnLeft: false,
     stageSizeMode: STAGE_SIZE_MODES.large
 };
 
 const mapStateToProps = state => ({
     customStageSize: state.scratchGui.customStageSize,
     isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
+    uiPreferencesRevision: state.scratchGui.tw.uiPreferencesRevision,
+    stageOnLeft: readStageOnLeftSetting(),
     // This is the button's mode, as opposed to the actual current state
     blocksId: state.scratchGui.timeTravel.year.toString(),
     stageSizeMode: state.scratchGui.stageSize.stageSize,

@@ -12,7 +12,8 @@
 
     background-color: $ui-modal-overlay;
     color: $ui-modal-foreground;
-    backdrop-filter: blur(3px);
+    backdrop-filter: var(--tw-modal-backdrop-filter, blur(3px));
+    -webkit-backdrop-filter: var(--tw-modal-backdrop-filter, blur(3px));
 }
 
 .modal-content * {
@@ -27,7 +28,7 @@
     border-radius: $space;
     user-select: none;
 
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     overflow: hidden;
 }
 
@@ -72,7 +73,7 @@ $sides: 20rem;
     background-color: $ui-modal-header-background;
     color: $ui-modal-header-foreground;
 
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     font-size: 1.2rem;
     font-weight: bold;
 }

@@ -10,12 +10,14 @@
     */
     display: block;
 
-    border-radius: $space;
+    border-radius: var(--theme-ui-stage-radius, $space);
     border: $stage-standard-border-width solid $ui-black-transparent;
     overflow: hidden;
 
     /* @todo: This is for overriding the value being set somewhere. Where is it being set? */
     background-color: transparent;
+    background-image: var(--theme-stage-background-image);
+    box-shadow: var(--theme-stage-shadow);
 
     /* Allow custom touch handling to prevent scrolling on Edge */
     touch-action: none;

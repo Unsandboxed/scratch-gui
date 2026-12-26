@@ -12,7 +12,7 @@
     max-width: 160px;
     margin: $space;
     padding: 1rem 1rem 0 1rem;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     color: $text-primary;
     background: $ui-white;
     border-width: 2px;

@@ -6,9 +6,13 @@ import * as accentRed from './accent/red';
 import * as accentGray from './accent/gray';
 import * as accentGreen from './accent/green';
 import * as accentRainbow from './accent/rainbow';
+import * as accentTrans from './accent/trans';
 
 import * as guiLight from './gui/light';
 import * as guiDark from './gui/dark';
+
+import * as styleClassic from './style/classic';
+import * as styleModern from './style/modern';
 
 import * as blocksThree from './blocks/three';
 import * as blocksHighContrast from './blocks/high-contrast';
@@ -21,6 +25,7 @@ const ACCENT_RED = 'red';
 const ACCENT_GRAY = 'gray';
 const ACCENT_GREEN = 'green';
 const ACCENT_RAINBOW = 'rainbow';
+const ACCENT_TRANS = 'trans';
 const ACCENT_MAP = {
     [ACCENT_PURPLE]: accentPurple,
     [ACCENT_BLUE]: accentBlue,
@@ -28,7 +33,9 @@ const ACCENT_MAP = {
     [ACCENT_GRAY]: accentGray,
     [ACCENT_GREEN]: accentGreen,
     [ACCENT_RAINBOW]: accentRainbow,
+    [ACCENT_TRANS]: accentTrans
 };
+
 const ACCENT_DEFAULT = ACCENT_GRAY;
 
 const GUI_LIGHT = 'light';
@@ -38,6 +45,93 @@ const GUI_MAP = {
     [GUI_DARK]: guiDark
 };
 const GUI_DEFAULT = GUI_LIGHT;
+
+const STYLE_CLASSIC = 'classic';
+const STYLE_MODERN = 'modern';
+const STYLE_DEFAULT = STYLE_CLASSIC;
+const STYLE_MAP = {
+    [STYLE_CLASSIC]: styleClassic,
+    [STYLE_MODERN]: styleModern
+};
+
+const resolveStyleVariant = (style, key, gui) => {
+    const styleDef = STYLE_MAP[style];
+    const legacyGetter = key === 'guiColors' ? 'getGuiColors' : 'getEffects';
+
+    if (styleDef && typeof styleDef[legacyGetter] === 'function') {
+        return styleDef[legacyGetter](gui);
+    }
+
+    const byMode = styleDef ? styleDef[key] : null;
+    if (!byMode || typeof byMode !== 'object') {
+        return {};
+    }
+
+    return byMode[gui] || byMode[GUI_LIGHT] || {};
+};
+
+const getStyleGuiColors = (style, gui) => resolveStyleVariant(style, 'guiColors', gui);
+const getStyleEffects = (style, gui) => resolveStyleVariant(style, 'effects', gui);
+const getAccentEffects = (accent, gui) => {
+    const accentDef = ACCENT_MAP[accent];
+    if (!accentDef) {
+        return {};
+    }
+
+    if (typeof accentDef.getEffects === 'function') {
+        return accentDef.getEffects(gui);
+    }
+
+    const effects = accentDef.effects;
+    if (!effects || typeof effects !== 'object') {
+        return {};
+    }
+
+    const byGui = effects[gui];
+    if (byGui && typeof byGui === 'object') {
+        return byGui;
+    }
+
+    return effects;
+};
+const MODERN_BLOCK_SURFACE_KEYS = [
+    'workspace',
+    'flyout',
+    'toolbox',
+    'toolboxSelected',
+    'toolboxHover',
+    'toolboxText',
+    'blackText',
+    'flyoutLabelColor',
+    'gridColor',
+    'scrollbar',
+    'scrollbarHover',
+    'contextMenuBackground',
+    'contextMenuBorder',
+    'contextMenuForeground',
+    'contextMenuActiveBackground',
+    'valueReportBackground',
+    'valueReportBorder',
+    'valueReportForeground',
+    'textField',
+    'textFieldText',
+    'menuHover'
+];
+
+const getStyleBlockColors = (style, gui) => {
+    if (style !== STYLE_MODERN) {
+        return {};
+    }
+
+    const styleColors = resolveStyleVariant(style, 'blockColors', gui);
+    const picked = {};
+    for (const key of MODERN_BLOCK_SURFACE_KEYS) {
+        if (Object.prototype.hasOwnProperty.call(styleColors, key)) {
+            picked[key] = styleColors[key];
+        }
+    }
+    return picked;
+};
 
 const BLOCKS_THREE = 'three';
 const BLOCKS_DARK = 'dark';
@@ -85,10 +179,12 @@ const BLOCKS_MAP = {
     }
 };
 
+const STYLE_DEFAULT_GUI_COLORS = accentGray.STYLE_GUI_COLORS;
+
 let themeObjectsCreated = 0;
 
 class Theme {
-    constructor (accent, gui, blocks) {
+    constructor (accent, gui, blocks, style) {
         // do not modify these directly
         /** @readonly */
         this.id = ++themeObjectsCreated;
@@ -98,23 +194,27 @@ class Theme {
         this.gui = Object.prototype.hasOwnProperty.call(GUI_MAP, gui) ? gui : GUI_DEFAULT;
         /** @readonly */
         this.blocks = Object.prototype.hasOwnProperty.call(BLOCKS_MAP, blocks) ? blocks : BLOCKS_DEFAULT;
+        /** @readonly */
+        this.style = Object.prototype.hasOwnProperty.call(STYLE_MAP, style) ? style : STYLE_DEFAULT;
 
         this._guiColors = null;
         this._blockColors = null;
         this._blockColorsSource = null;
     }
 
-    static light = new Theme(ACCENT_DEFAULT, GUI_LIGHT, BLOCKS_DEFAULT);
-    static dark = new Theme(ACCENT_DEFAULT, GUI_DARK, BLOCKS_DEFAULT);
-    static highContrast = new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_HIGH_CONTRAST);
+    static light = new Theme(ACCENT_DEFAULT, GUI_LIGHT, BLOCKS_DEFAULT, STYLE_DEFAULT);
+    static dark = new Theme(ACCENT_DEFAULT, GUI_DARK, BLOCKS_DEFAULT, STYLE_DEFAULT);
+    static highContrast = new Theme(ACCENT_DEFAULT, GUI_DEFAULT, BLOCKS_HIGH_CONTRAST, STYLE_DEFAULT);
 
     set (what, to) {
         if (what === 'accent') {
-            return new Theme(to, this.gui, this.blocks);
+            return new Theme(to, this.gui, this.blocks, this.style);
         } else if (what === 'gui') {
-            return new Theme(this.accent, to, this.blocks);
+            return new Theme(this.accent, to, this.blocks, this.style);
         } else if (what === 'blocks') {
-            return new Theme(this.accent, this.gui, to);
+            return new Theme(this.accent, this.gui, to, this.style);
+        } else if (what === 'style') {
+            return new Theme(this.accent, this.gui, this.blocks, to);
         }
         throw new Error(`Unknown theme property: ${what}`);
     }
@@ -125,14 +225,26 @@ class Theme {
 
     getGuiColors () {
         if (!this._guiColors) {
+            const accentGuiColors = (this.accent === ACCENT_GRAY && this.style !== STYLE_CLASSIC)
+                ? (accentGray.STYLE_GUI_COLORS[this.style] || accentGray.guiColors)
+                : ACCENT_MAP[this.accent].guiColors;
             this._guiColors = defaultsDeep(
                 {},
-                ACCENT_MAP[this.accent].guiColors,
+                accentGuiColors,
+                getStyleGuiColors(this.style, this.gui),
                 GUI_MAP[this.gui].guiColors,
                 guiLight.guiColors
             );
         }
         return this._guiColors;
+    }
+
+    getStyleEffects () {
+        return defaultsDeep(
+            {},
+            getAccentEffects(this.accent, this.gui),
+            getStyleEffects(this.style, this.gui)
+        );
     }
 
     getBlockColors () {
@@ -142,6 +254,7 @@ class Theme {
             this._blockColors = defaultsDeep(
                 {},
                 ACCENT_MAP[this.accent].blockColors,
+                getStyleBlockColors(this.style, this.gui),
                 GUI_MAP[this.gui].blockColors,
                 blockColors
             );
@@ -179,16 +292,22 @@ export {
     ACCENT_BLUE,
     ACCENT_GREEN,
     ACCENT_RAINBOW,
+    ACCENT_TRANS,
     ACCENT_MAP,
 
     GUI_LIGHT,
     GUI_DARK,
     GUI_MAP,
 
+    STYLE_CLASSIC,
+    STYLE_MODERN,
+    STYLE_MAP,
+
     BLOCKS_THREE,
     BLOCKS_DARK,
     BLOCKS_HIGH_CONTRAST,
     BLOCKS_FLASH,
     BLOCKS_CUSTOM,
-    BLOCKS_MAP
+    BLOCKS_MAP,
+    STYLE_DEFAULT_GUI_COLORS
 };

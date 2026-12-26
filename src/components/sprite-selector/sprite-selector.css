@@ -5,15 +5,28 @@
 .sprite-selector {
     flex-grow: 1;
     position: relative;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     margin-right: calc($space / 2);
     background-color: $ui-secondary;
-    border-top-right-radius: $space;
-    border-top-left-radius: $space;
+    background-image: var(--theme-panel-background-image);
+    backdrop-filter: var(--theme-panel-backdrop-filter);
+    -webkit-backdrop-filter: var(--theme-panel-backdrop-filter);
+    border-top-right-radius: 0;
+    border-top-left-radius: var(--theme-ui-panel-radius, $space);
     border-color: $ui-black-transparent;
+    border-color: var(--theme-panel-border, $ui-black-transparent);
     border-width: 1px;
     border-style: solid;
     border-bottom: 0;
+    box-shadow: var(--theme-panel-shadow);
+    border-top: 1px solid var(--theme-panel-highlight, transparent);
+}
+
+.sprite-selector.stage-on-left {
+    margin-right: 0;
+    margin-left: calc($space / 2);
+    border-top-right-radius: var(--theme-ui-panel-radius, $space);
+    border-top-left-radius: 0;
 }
 
 .sprite-wrapper {
@@ -126,6 +139,43 @@
 }
 
 .placeholder > .sprite {
-    background: black;
-    filter: opacity(15%) brightness(0%);
+    background: $ui-white;
+    filter: opacity(15%) saturate(70%);
+}
+
+:global([data-theme-style='modern']) .sprite-selector {
+    background-color: var(--theme-workspace-surface-color, var(--theme-panel-background-color, $ui-primary));
+    border-color: var(--theme-panel-border, rgba(138, 164, 188, 0.4));
+    border-radius: 0.6rem 0 0 0;
+    overflow: hidden;
+}
+
+:global([data-theme-style='modern']) .sprite-selector.stage-on-left {
+    border-radius: 0 0.6rem 0 0;
+}
+
+:global([data-theme-style='modern']) .items-wrapper {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+:global([data-theme-style='modern']) .sprite-wrapper {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+}
+
+:global([data-theme-style='modern']) .sprite-wrapper + .sprite-wrapper {
+    border-top: 1px solid var(--theme-panel-border, rgba(138, 164, 188, 0.24));
+}
+
+:global([data-theme-style='modern']) .sprite {
+    height: auto;
+}
+
+:global([data-theme-style='modern']) .scroll-wrapper {
+    background: var(--theme-workspace-surface-color, var(--theme-panel-background-color, $ui-primary));
 }

@@ -3,15 +3,87 @@
 @import "../../css/default-colors.css";
 
 .modal-content {
-    max-width: 750px;
+    max-width: 900px;
 }
 
 .body {
     background: $ui-modal-background;
-    padding: 1.5rem 2.25rem;
-    min-height: 150px;
+    min-height: calc(100vh - 250px);
     max-height: calc(100vh - 250px);
     overflow-y: auto;
+    display: flex;
+}
+
+.menu,
+.content {
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.menu {
+    flex: 1;
+    border-right: solid 1px $ui-black-transparent;
+}
+
+.content {
+    flex: 5;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.addons-content-pane {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.search-row {
+    margin-bottom: 0.75rem;
+}
+
+.search-input {
+    width: 100%;
+    height: 2rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 4px;
+    background: $ui-white;
+    color: $text-primary;
+    padding: 0.25rem 0.55rem;
+    font: inherit;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: $looks-secondary;
+    box-shadow: 0 0 0 3px $looks-transparent;
+}
+
+.category-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.addons-category-pane {
+    flex: 1;
+    min-height: 0;
+}
+
+.addons-content {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+}
+
+.addons-iframe {
+    width: 100%;
+    height: 100%;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 6px;
+    background: transparent;
 }
 
 /* For small screens, such as in the embed */
@@ -27,23 +99,100 @@
 .setting {
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 1rem;
-    margin: 0.25rem 0;
+    padding: 0.45rem 0.85rem;
+    margin: 0.15rem 0;
     border-radius: 4px;
+    border: 1px solid transparent;
 }
 .setting.active {
-    background: $badge-background;
+    background: transparent;
+    border-left: 3px solid $looks-secondary;
+    padding-left: calc(0.85rem - 3px);
 }
 .setting:hover,
 .setting:focus-within {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.category {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    padding: 0.5rem 1rem;
+    margin: 0.25rem 0;
+    border-radius: 4px;
+    transition: background 0.15s;
+}
+
+.category.active {
+    background: $badge-background;
+}
+
+.category:hover,
+.category:focus-within {
     background: $badge-border;
+    cursor: pointer;
 }
 
 .label {
-    height: 32px;
+    min-height: 32px;
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.primary-content {
+    min-width: 0;
+}
+
+.primary-inline-control {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.inline-controls {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.select-control {
+    min-width: 12rem;
+    height: 2rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 4px;
+    background: $ui-white;
+    color: $text-primary;
+    padding: 0.2rem 0.5rem;
+    font: inherit;
+}
+
+.select-control:focus {
+    outline: none;
+    border-color: $looks-secondary;
+    box-shadow: 0 0 0 3px $looks-transparent;
+}
+
+.inline-hint {
+    font-size: 0.78rem;
+    opacity: 0.68;
+    margin-top: 0.15rem;
+}
+
+.detail {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    opacity: 0.68;
+    margin-top: 0.15rem;
+    padding-left: 1.8rem;
 }
 
 .setting table {
@@ -61,8 +210,20 @@
     margin-right: 0.5rem;
 }
 
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+}
+
+.setting-inline-toggle {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.2rem;
+}
+
 .help-icon {
     position: relative;
+    flex: 0 0 auto;
     border: 0;
     background-color: transparent;
     width: 20px;
@@ -96,13 +257,13 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin: 0.5rem 0 0 0;
+    margin: 0.55rem 0 0.15rem 0;
     font-weight: bold;
 }
 .divider {
     flex-grow: 1;
     margin-left: 1rem;
-    border-top: 1px dashed $ui-tertiary;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .button {
@@ -128,4 +289,25 @@
     border-radius: 4px;
     background: rgb(233, 233, 53);
     color: $text-primary-default;
+}
+
+@media (max-width: 880px) {
+    .body {
+        flex-direction: column;
+    }
+
+    .menu {
+        border-right: 0;
+        border-bottom: solid 1px $ui-black-transparent;
+    }
+
+    .label {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 32px;
+    }
+
+    .select-control {
+        width: 100%;
+    }
 }

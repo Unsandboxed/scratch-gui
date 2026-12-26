@@ -17,6 +17,7 @@ const closeButtonColors = {
 
 const AlertComponent = ({
     content,
+    message,
     closeButton,
     extensionName,
     iconSpinner,
@@ -63,7 +64,7 @@ const AlertComponent = ({
                         )
                     }}
                 />
-            ) : content}
+            ) : (message || content)}
         </div>
         <div className={styles.alertButtons}>
             {showSaveNow && (
@@ -125,6 +126,7 @@ AlertComponent.propTypes = {
     iconSpinner: PropTypes.bool,
     iconURL: PropTypes.string,
     level: PropTypes.string,
+    message: PropTypes.string,
     onCloseAlert: PropTypes.func.isRequired,
     onDownload: PropTypes.func,
     onReconnect: PropTypes.func,

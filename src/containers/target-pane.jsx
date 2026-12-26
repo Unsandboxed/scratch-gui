@@ -25,6 +25,7 @@ import randomizeSpritePosition from '../lib/randomize-sprite-position';
 import downloadBlob from '../lib/download-blob';
 import log from '../lib/log';
 import {placeInViewport} from '../lib/backpack/code-payload.js';
+import {readSpriteSelectorDensitySetting, readStageOnLeftSetting} from '../lib/tw-ui-preferences';
 
 class TargetPane extends React.Component {
     constructor (props) {
@@ -35,6 +36,7 @@ class TargetPane extends React.Component {
             'handleChangeSpriteRotationStyle',
             'handleChangeSpriteDirection',
             'handleChangeSpriteName',
+            'handleRenameSprite',
             'handleChangeSpriteSize',
             'handleChangeSpriteVisibility',
             'handleChangeSpriteTags',
@@ -73,6 +75,9 @@ class TargetPane extends React.Component {
     }
     handleChangeSpriteName (name) {
         this.props.vm.renameSprite(this.props.editingTarget, name);
+    }
+    handleRenameSprite (id, name) {
+        this.props.vm.renameSprite(id, name);
     }
     handleChangeSpriteSize (size) {
         this.props.vm.postSpriteInfo({size});
@@ -293,6 +298,7 @@ class TargetPane extends React.Component {
                 onActivateBlocksTab={this.handleActivateBlocksTab}
                 onChangeSpriteDirection={this.handleChangeSpriteDirection}
                 onChangeSpriteName={this.handleChangeSpriteName}
+                onRenameSprite={this.handleRenameSprite}
                 onChangeSpriteRotationStyle={this.handleChangeSpriteRotationStyle}
                 onChangeSpriteSize={this.handleChangeSpriteSize}
                 onChangeSpriteVisibility={this.handleChangeSpriteVisibility}
@@ -334,6 +340,10 @@ TargetPane.propTypes = {
 
 const mapStateToProps = state => ({
     camera: state.scratchGui.camera,
+    spriteSelectorDensity: readSpriteSelectorDensitySetting(),
+    compactSpriteSelector: readSpriteSelectorDensitySetting() !== 'comfortable',
+    stageOnLeft: readStageOnLeftSetting(),
+    uiPreferencesRevision: state.scratchGui.tw.uiPreferencesRevision,
     editingTarget: state.scratchGui.targets.editingTarget,
     hoveredTarget: state.scratchGui.hoveredTarget,
     isRtl: state.locales.isRtl,

@@ -14,7 +14,8 @@ const StopAllComponent = function (props) {
         ...componentProps
     } = props;
     return (
-        <img
+        <button
+            type="button"
             className={classNames(
                 className,
                 styles.stopAll,
@@ -22,12 +23,16 @@ const StopAllComponent = function (props) {
                     [styles.isActive]: active
                 }
             )}
-            draggable={false}
-            src={stopAllIcon}
             title={title}
             onClick={onClick}
             {...componentProps}
-        />
+        >
+            <img
+                className={styles.stopAllIcon}
+                draggable={false}
+                src={stopAllIcon}
+            />
+        </button>
     );
 };
 

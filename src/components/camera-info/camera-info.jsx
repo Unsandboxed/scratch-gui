@@ -50,6 +50,7 @@ const messages = defineMessages({
 class CameraInfo extends React.Component {
     shouldComponentUpdate (nextProps) {
         return (
+            this.props.isModern !== nextProps.isModern ||
             this.props.stageSize !== nextProps.stageSize ||
             this.props.isCollapsed !== nextProps.isCollapsed ||
             Math.round(this.props.x) !== Math.round(nextProps.x) ||
@@ -199,7 +200,8 @@ class CameraInfo extends React.Component {
         if (stageSize === STAGE_DISPLAY_SIZES.small) {
             return (
                 <Box className={classNames(styles.cameraInfo, {
-                    [styles.cameraInfoCollapsed]: isCollapsed
+                    [styles.cameraInfoCollapsed]: isCollapsed,
+                    [styles.stageOnLeft]: this.props.stageOnLeft
                 })}
                     onClick={isCollapsed ? this.props.onToggleCollapsed : null}
                 >
@@ -218,7 +220,8 @@ class CameraInfo extends React.Component {
 
         return (
             <Box className={classNames(styles.cameraInfo, {
-                [styles.cameraInfoCollapsed]: isCollapsed
+                [styles.cameraInfoCollapsed]: isCollapsed,
+                [styles.stageOnLeft]: this.props.stageOnLeft
             })}
                 onClick={isCollapsed ? this.props.onToggleCollapsed : null}
             >
@@ -264,6 +267,7 @@ class CameraInfo extends React.Component {
 
 CameraInfo.propTypes = {
     disabled: PropTypes.bool,
+    isModern: PropTypes.bool,
     intl: intlShape,
     onChangeX: PropTypes.func,
     onChangeY: PropTypes.func,
@@ -278,6 +282,7 @@ CameraInfo.propTypes = {
     direction: PropTypes.number,
     isCollapsed: PropTypes.bool,
     onToggleCollapsed: PropTypes.func,
+    stageOnLeft: PropTypes.bool,
 };
 
 export default injectIntl(CameraInfo);

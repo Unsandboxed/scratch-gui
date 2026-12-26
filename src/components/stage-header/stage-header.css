@@ -14,9 +14,20 @@
     left: 0;
 }
 
+[dir="ltr"] :global([class*="gui_flex-wrapper-reversed_"]) .stage-header-wrapper {
+    right: initial;
+    left: 0;
+}
+
+[dir="rtl"] :global([class*="gui_flex-wrapper-reversed_"]) .stage-header-wrapper {
+    left: initial;
+    right: 0;
+}
+
 .stage-header-wrapper-overlay {
     position: fixed;
-    background-color: $fullscreen-accent;
+    background-color: var(--theme-stage-header-background, $fullscreen-accent);
+    border-bottom: 1px solid var(--theme-stage-header-border, transparent);
     top: 0;
     left: 0;
     right: 0;
@@ -47,8 +58,12 @@
 
 .stage-size-row > *, .unselect-wrapper {
     /* Use a white background so semi-transparent selection states look correct */
-    background-color: $ui-white;
-    border-radius: $form-radius;
+    background-color: var(--theme-control-idle-background, $ui-white);
+    border: var(--theme-stage-control-group-border, 0 solid transparent);
+    backdrop-filter: var(--theme-stage-control-group-backdrop-filter, none);
+    -webkit-backdrop-filter: var(--theme-stage-control-group-backdrop-filter, none);
+    box-shadow: var(--theme-stage-button-shadow, none);
+    border-radius: var(--theme-ui-control-radius, $form-radius);
 }
 
 [dir="ltr"] .stage-size-toggle-group,
@@ -64,17 +79,30 @@
 .stage-button {
     display: block;
     border: 1px solid $ui-black-transparent;
-    border-radius: $form-radius;
+    border-color: var(--theme-stage-button-border, $ui-black-transparent);
+    border-radius: var(--theme-ui-control-radius, $form-radius);
     width: calc(2rem + 2px);
     height: calc(2rem + 2px);
-    background: $ui-white;
+    background: var(--theme-control-idle-background, $ui-white);
+    background-image: var(--theme-stage-button-background-image, none);
+    backdrop-filter: var(--theme-stage-button-backdrop-filter, none);
+    -webkit-backdrop-filter: var(--theme-stage-button-backdrop-filter, none);
     padding: 0.375rem;
     user-select: none;
     cursor: pointer;
+    transition: transform var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        background-image var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        box-shadow var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        border-color var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out);
+}
+
+.stage-button:hover {
+    transform: translateY(var(--theme-ui-hover-translate-y, 0px)) scale(var(--theme-ui-hover-scale, 1));
+    background-color: var(--theme-control-hover-background, $ui-white);
 }
 
 .stage-button:active {
-    background-color: $looks-transparent;
+    background-color: var(--theme-control-active-background, $looks-transparent);
 }
 
 .stage-button-icon {
@@ -83,8 +111,17 @@
     filter: $filter-icon-gray;
 }
 
+
 [dir="rtl"] .stage-button-icon {
     transform: scaleX(-1);
+}
+
+[dir="ltr"] :global([class*="gui_flex-wrapper-reversed_"]) .stage-size-toggle-group .stage-button-icon {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] :global([class*="gui_flex-wrapper-reversed_"]) .stage-size-toggle-group .stage-button-icon {
+    transform: none;
 }
 
 .fullscreen-buttons-row {

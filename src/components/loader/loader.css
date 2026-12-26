@@ -13,7 +13,7 @@
     justify-content: center;
     align-items: center;
     background-color: $menu-bar-background;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     text-align: center;
     color: white;
 }

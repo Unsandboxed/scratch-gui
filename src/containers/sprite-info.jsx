@@ -1,6 +1,7 @@
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
+import {connect} from 'react-redux';
 
 import SpriteInfoComponent from '../components/sprite-info/sprite-info.jsx';
 
@@ -33,6 +34,7 @@ class SpriteInfo extends React.Component {
 
 SpriteInfo.propTypes = {
     ...SpriteInfoComponent.propTypes,
+    isModern: PropTypes.bool,
     onChangeDirection: PropTypes.func,
     onChangeName: PropTypes.func,
     onChangeSize: PropTypes.func,
@@ -43,4 +45,8 @@ SpriteInfo.propTypes = {
     y: PropTypes.number
 };
 
-export default SpriteInfo;
+const mapStateToProps = state => ({
+    isModern: state.scratchGui.theme.theme.style === 'modern'
+});
+
+export default connect(mapStateToProps)(SpriteInfo);

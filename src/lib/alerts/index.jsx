@@ -18,6 +18,16 @@ const AlertLevels = {
 
 const alerts = [
     {
+        alertId: 'twSecretUnlocked',
+        alertType: AlertTypes.STANDARD,
+        clearList: ['twSecretUnlocked'],
+        closeButton: true,
+        content: '',
+        iconURL: successImage,
+        level: AlertLevels.SUCCESS,
+        maxDisplaySecs: 6
+    },
+    {
         alertId: 'createSuccess',
         alertType: AlertTypes.STANDARD,
         clearList: ['createSuccess', 'creating', 'createCopySuccess', 'creatingCopy',

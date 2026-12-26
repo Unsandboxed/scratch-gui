@@ -1,4 +1,6 @@
 import LazyScratchBlocks from './tw-lazy-scratch-blocks';
+import makeOldToolboxXML from './make-old-toolbox-xml';
+import {readLegacyToolboxSetting} from './tw-ui-preferences';
 import {blockColors as defaultBlockColors} from './themes/blocks/three.js';
 
 const categorySeparator = '<sep gap="36"/>';
@@ -1182,6 +1184,10 @@ const collectAppendedCategoryBlocks = categoriesXML => {
  */
 const makeToolboxXML = function (vm, isInitialSetup, isStage = true, targetId, categoriesXML = [],
     costumeName = '', backdropName = '', soundName = '', colors = defaultBlockColors) {
+    if (readLegacyToolboxSetting()) {
+        return makeOldToolboxXML(isInitialSetup, isStage, targetId, categoriesXML, costumeName, backdropName,
+            soundName, colors, vm, makeToolboxXML.exports);
+    }
     isStage = isInitialSetup || isStage;
     const gap = [categorySeparator];
 

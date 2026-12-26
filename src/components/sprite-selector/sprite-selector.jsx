@@ -50,6 +50,7 @@ const SpriteSelectorComponent = function (props) {
         intl,
         onChangeSpriteDirection,
         onChangeSpriteName,
+        onRenameSprite,
         onChangeSpriteRotationStyle,
         onChangeSpriteSize,
         onChangeSpriteTags,
@@ -73,7 +74,10 @@ const SpriteSelectorComponent = function (props) {
         onSpriteUpload,
         onSurpriseSpriteClick,
         raised,
+        compact,
+        density,
         selectedId,
+        stageOnLeft,
         spriteFileInput,
         sprites,
         stageSize,
@@ -82,7 +86,7 @@ const SpriteSelectorComponent = function (props) {
     let selectedSprite = sprites[selectedId];
     let spriteInfoDisabled = false;
 
-    const [spritePropertiesCollapsed, setSpritePropertiesCollapsed] = React.useState(true);
+    const [spritePropertiesCollapsed, setSpritePropertiesCollapsed] = React.useState(false);
 
     const handleToggleSpriteProperties = React.useCallback(() => {
         setSpritePropertiesCollapsed(prevState => !prevState);
@@ -102,7 +106,8 @@ const SpriteSelectorComponent = function (props) {
     return (
         <Box
             className={classNames(styles.spriteSelector, {
-                [styles.spritePropertiesCollapsed]: spritePropertiesCollapsed
+                    [styles.spritePropertiesCollapsed]: spritePropertiesCollapsed,
+                    [styles.stageOnLeft]: stageOnLeft
             })}
             {...componentProps}
         >
@@ -112,6 +117,7 @@ const SpriteSelectorComponent = function (props) {
                 zoom={camera.camera.zoom}
                 direction={camera.camera.direction}
                 stageSize={stageSize}
+                stageOnLeft={stageOnLeft}
                 onClickCenter={onClickCenter}
                 onClickCenterOnTarget={onClickCenterOnTarget}
                 onChangeX={onChangeCameraX}
@@ -127,6 +133,7 @@ const SpriteSelectorComponent = function (props) {
                 rotationStyle={selectedSprite.rotationStyle}
                 size={selectedSprite.size}
                 stageSize={stageSize}
+                stageOnLeft={stageOnLeft}
                 tags={selectedSprite.tags}
                 visible={selectedSprite.visible}
                 x={selectedSprite.x}
@@ -147,12 +154,15 @@ const SpriteSelectorComponent = function (props) {
                 hoveredTarget={hoveredTarget}
                 items={Object.keys(sprites).map(id => sprites[id])}
                 raised={raised}
+                compact={compact}
+                density={density}
                 selectedId={selectedId}
                 spritePropertiesCollapsed={spritePropertiesCollapsed}
                 onDeleteSprite={onDeleteSprite}
                 onDrop={onDrop}
                 onDuplicateSprite={onDuplicateSprite}
                 onExportSprite={onExportSprite}
+                onRenameSprite={onRenameSprite}
                 onSelectSprite={handleSelectSprite}
             />
             <ActionMenu
@@ -199,6 +209,7 @@ SpriteSelectorComponent.propTypes = {
     intl: intlShape.isRequired,
     onChangeSpriteDirection: PropTypes.func,
     onChangeSpriteName: PropTypes.func,
+    onRenameSprite: PropTypes.func,
     onChangeSpriteRotationStyle: PropTypes.func,
     onChangeSpriteSize: PropTypes.func,
     onChangeSpriteTags: PropTypes.func,
@@ -222,6 +233,8 @@ SpriteSelectorComponent.propTypes = {
     onSpriteUpload: PropTypes.func,
     onSurpriseSpriteClick: PropTypes.func,
     raised: PropTypes.bool,
+    compact: PropTypes.bool,
+    density: PropTypes.oneOf(['comfortable', 'compact', 'ultra']),
     selectedId: PropTypes.string,
     spriteFileInput: PropTypes.func,
     sprites: PropTypes.shape({
@@ -237,7 +250,15 @@ SpriteSelectorComponent.propTypes = {
             order: PropTypes.number.isRequired
         })
     }),
-    stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired
+    stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
+    stageOnLeft: PropTypes.bool,
+};
+
+SpriteSelectorComponent.defaultProps = {
+    compact: false,
+    density: 'comfortable',
+    selectedId: null,
+    stageOnLeft: false
 };
 
 export default injectIntl(SpriteSelectorComponent);

@@ -1,10 +1,86 @@
 @import "../../css/colors.css";
+@import "../../css/units.css";
 
 /* This is for overriding some styles that don't really "belong" to any existing stylesheets */
 /* Try to use this sparingly, otherwise this will become unmaintainable again... */
 
+:root[data-tw-reduced-motion] {
+    --theme-ui-motion-duration: 0s !important;
+    --theme-ui-hover-scale: 1 !important;
+    --theme-ui-hover-translate-y: 0px !important;
+}
+
+:root[data-tw-reduced-motion] :global(.blocklyFlyout),
+:root[data-tw-reduced-motion] :global(.blocklyToolboxDiv) {
+    transition: none !important;
+    animation: none !important;
+}
+
 :root {
     color-scheme: var(--color-scheme);
+    --theme-font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --theme-display-font-family: var(--theme-font-family);
+    --theme-ui-motion-duration: 0.15s;
+    --theme-ui-motion-ease: ease-out;
+    --theme-ui-hover-translate-y: 0px;
+    --theme-ui-hover-scale: 1;
+    --theme-ui-tab-radius: 1rem 1rem 0 0;
+    --theme-ui-panel-radius: $space;
+    --theme-ui-stage-radius: $space;
+    --theme-ui-control-radius: $form-radius;
+    --theme-body-background-image: none;
+    --theme-body-blend-mode: normal;
+    --theme-tab-background-image: none;
+    --theme-tab-shadow: inset 0 1px 0 var(--theme-panel-highlight, transparent);
+    --theme-tab-text-shadow: none;
+    --theme-tab-hover-background-image: none;
+    --theme-tab-selected-background-image: none;
+    --theme-tab-selected-shadow: none;
+    --theme-tab-active-translate-y: 0px;
+    --theme-menu-bar-foreground: var(--menu-bar-foreground);
+    --theme-menu-icon-filter: none;
+    --theme-menu-popup-border: var(--ui-black-transparent);
+    --theme-menu-popup-background: var(--menu-bar-background);
+    --theme-menu-popup-shadow: 0 8px 8px 0 var(--shadow);
+    --theme-menu-radius: 0 0 8px 8px;
+    --theme-submenu-radius: 8px;
+    --theme-menu-padding: 0;
+    --theme-menu-item-margin: 0;
+    --theme-menu-item-radius: 0;
+    --theme-menu-backdrop-filter: none;
+    --theme-menu-shadow: none;
+    --theme-menu-border: transparent;
+    --theme-menu-item-hover-background: var(--ui-black-transparent);
+    --theme-menu-section-border: var(--ui-black-transparent);
+    --theme-menu-scrollbar-thumb: var(--menu-bar-foreground);
+    --theme-menu-item-text-shadow: none;
+    --theme-menu-surface-image: none;
+    --theme-panel-background-image: none;
+    --theme-panel-backdrop-filter: none;
+    --theme-panel-shadow: none;
+    --theme-panel-border: var(--ui-black-transparent);
+    --theme-panel-highlight: transparent;
+    --theme-stage-background-image: none;
+    --theme-stage-shadow: none;
+    --theme-stage-header-background: var(--fullscreen-accent);
+    --theme-stage-header-border: transparent;
+    --theme-stage-button-background-image: none;
+    --theme-stage-button-border: var(--ui-black-transparent);
+    --theme-stage-button-backdrop-filter: none;
+    --theme-stage-control-group-border: 0 solid transparent;
+    --theme-stage-control-group-backdrop-filter: none;
+    --theme-stage-button-shadow: none;
+    --theme-workspace-background-image: none;
+    --theme-workspace-background-size: auto;
+    --theme-workspace-inset-shadow: none;
+    --theme-workspace-dot-opacity: 1;
+    --theme-workspace-surface-color: var(--ui-primary);
+    --theme-sprite-card-hover-background: var(--ui-white);
+    --theme-sprite-card-selected-background: var(--ui-white);
+    --theme-sprite-card-highlight: transparent;
+    --theme-sprite-card-glow: none;
+    --theme-popover-background-image: none;
+    --theme-popover-backdrop-filter: none;
 }
 
 /* popover is used by gui and paint */
@@ -15,6 +91,9 @@
 :global(.Popover-body) {
     color: $text-primary !important;
     background: $popover-background !important;
+    background-image: var(--theme-popover-background-image) !important;
+    backdrop-filter: var(--theme-popover-backdrop-filter) !important;
+    -webkit-backdrop-filter: var(--theme-popover-backdrop-filter) !important;
     border: 1px solid $ui-black-transparent !important;
     box-shadow: 0px 0px 8px 1px $shadow !important;
 }
