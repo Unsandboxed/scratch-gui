@@ -238,6 +238,7 @@ const evaluateCSS = css => {
  */
 const applyGuiColors = theme => {
     const doc = document.documentElement;
+    doc.dataset.themeStyle = theme.style;
 
     const defaultGuiColors = Theme.light.getGuiColors();
     for (const [name, value] of Object.entries(defaultGuiColors)) {

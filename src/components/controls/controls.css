@@ -2,7 +2,6 @@
     display: flex;
 }
 
-:global([data-theme-style='modern']) .controls-container > .green-flag,
 :global([data-theme-style='modern']) .controls-container > :global([class*='green-flag_green-flag_']),
 :global([data-theme-style='modern']) .controls-container > :global(.pause-btn),
 :global([data-theme-style='modern']) .controls-container > :global([class*='stop-all_stop-all_']) {
@@ -12,27 +11,15 @@
 
 :global([data-theme-style='modern']) .controls-container > :global([class*='green-flag_green-flag_']),
 :global([data-theme-style='modern']) .controls-container > :global(.pause-btn) {
-    border-right: none;
-}
-
-:global([dir='rtl']) :global([data-theme-style='modern']) .controls-container > :global([class*='green-flag_green-flag_']),
-:global([dir='rtl']) :global([data-theme-style='modern']) .controls-container > :global(.pause-btn) {
-    border-left: none;
-    border-right: 1px solid rgba(255, 255, 255, 0.16);
+    border-inline-end: none;
 }
 
 :global([data-theme-style='modern']) .controls-container > :global([class*='green-flag_green-flag_']) {
-    border-radius: var(--theme-ui-control-radius, 0.25rem) 0 0 var(--theme-ui-control-radius, 0.25rem);
+    border-start-start-radius: var(--theme-ui-control-radius, 0.25rem);
+    border-end-start-radius: var(--theme-ui-control-radius, 0.25rem);
 }
 
 :global([data-theme-style='modern']) .controls-container > :global([class*='stop-all_stop-all_']) {
-    border-radius: 0 var(--theme-ui-control-radius, 0.25rem) var(--theme-ui-control-radius, 0.25rem) 0;
-}
-
-:global([dir='rtl']) :global([data-theme-style='modern']) .controls-container > :global([class*='green-flag_green-flag_']) {
-    border-radius: 0 var(--theme-ui-control-radius, 0.25rem) var(--theme-ui-control-radius, 0.25rem) 0;
-}
-
-:global([dir='rtl']) :global([data-theme-style='modern']) .controls-container > :global([class*='stop-all_stop-all_']) {
-    border-radius: var(--theme-ui-control-radius, 0.25rem) 0 0 var(--theme-ui-control-radius, 0.25rem);
+    border-start-end-radius: var(--theme-ui-control-radius, 0.25rem);
+    border-end-end-radius: var(--theme-ui-control-radius, 0.25rem);
 }
