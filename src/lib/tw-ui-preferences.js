@@ -5,6 +5,7 @@ const FORCE_ACCENT_IN_DARK_MODE_STORAGE_KEY = 'tw:forceAccentInDarkMode';
 const SPRITE_SELECTOR_DENSITY_STORAGE_KEY = 'tw:spriteSelectorDensity';
 const LEGACY_COMPACT_SELECTOR_STORAGE_KEY = 'tw:spriteSelectorCompact';
 const REMEMBER_TOOLBOX_CATEGORY_STORAGE_KEY = 'tw:rememberToolboxCategory';
+const LEGACY_TOOLBOX_STORAGE_KEY = 'tw:legacyToolbox';
 const LAST_TOOLBOX_CATEGORY_STORAGE_KEY = 'tw:lastToolboxCategory';
 const STAGE_ON_LEFT_STORAGE_KEY = 'tw:stageOnLeft';
 
@@ -109,6 +110,13 @@ const readRememberToolboxCategorySetting = () => {
     return window.localStorage.getItem(REMEMBER_TOOLBOX_CATEGORY_STORAGE_KEY) === '1';
 };
 
+const readLegacyToolboxSetting = () =>
+    canUseStorage() && window.localStorage.getItem(LEGACY_TOOLBOX_STORAGE_KEY) === '1';
+
+const writeLegacyToolboxSetting = enabled => {
+    if (canUseStorage()) window.localStorage.setItem(LEGACY_TOOLBOX_STORAGE_KEY, enabled ? '1' : '0');
+};
+
 const writeRememberToolboxCategorySetting = enabled => {
     if (!canUseStorage()) return;
     window.localStorage.setItem(REMEMBER_TOOLBOX_CATEGORY_STORAGE_KEY, enabled ? '1' : '0');
@@ -172,6 +180,7 @@ export {
     applyGlobalUiPreferences,
     motionIsReduced,
     readLastToolboxCategorySetting,
+    readLegacyToolboxSetting,
     readForceAccentInDarkModeSetting,
     readModalBlurEnabledSetting,
     readMotionPreferenceSetting,
@@ -181,6 +190,7 @@ export {
     readUiScaleSetting,
     writeForceAccentInDarkModeSetting,
     writeLastToolboxCategorySetting,
+    writeLegacyToolboxSetting,
     writeModalBlurEnabledSetting,
     writeMotionPreferenceSetting,
     writeRememberToolboxCategorySetting,

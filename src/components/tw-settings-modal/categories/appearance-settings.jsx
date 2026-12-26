@@ -101,6 +101,16 @@ const messages = defineMessages({
         description: 'Appearance setting label for modal backdrop blur',
         id: 'tw.settingsModal.modalBlur'
     },
+    legacyToolbox: {
+        defaultMessage: 'Use legacy toolbox',
+        description: 'Use the older block palette in the editor',
+        id: 'tw.settingsModal.legacyToolbox'
+    },
+    legacyToolboxHelp: {
+        defaultMessage: 'Show the older set of blocks and categories in the palette. Blocks already in your project are not changed.',
+        description: 'Explains the legacy toolbox setting',
+        id: 'tw.settingsModal.legacyToolboxHelp'
+    },
     modalBlurHelp: {
         defaultMessage: 'Adds a soft blur behind popups and dialogs.',
         description: 'Help text for modal backdrop blur setting',
@@ -299,6 +309,8 @@ const AppearanceSettings = props => {
     const advancedTitle = props.intl.formatMessage(messages.advancedAppearance);
     const showForceAccent = includesQuery(props.searchQuery, advancedTitle, props.intl.formatMessage(messages.forceAccentInDarkMode));
     const showBlur = includesQuery(props.searchQuery, advancedTitle, props.intl.formatMessage(messages.modalBlur));
+    const legacyToolboxLabel = props.intl.formatMessage(messages.legacyToolbox);
+    const showLegacyToolbox = includesQuery(props.searchQuery, advancedTitle, legacyToolboxLabel, 'toolbox xml');
     const onAccentSelectionChange = event => {
         props.onChangeTheme(props.theme.set('accent', event.target.value), props.theme);
     };
@@ -396,9 +408,19 @@ const AppearanceSettings = props => {
                 />
             )}
 
-            {(showBlur || showForceAccent) && (
+            {(showBlur || showForceAccent || showLegacyToolbox) && (
                 <React.Fragment>
                     <Header>{advancedTitle}</Header>
+                    {showLegacyToolbox && (
+                        <SettingBooleanWithHelp
+                            id="settings-legacy-toolbox"
+                            checked={props.legacyToolbox}
+                            onChange={e => props.onSetLegacyToolbox(e.target.checked)}
+                            label={legacyToolboxLabel}
+                            helpText={props.intl.formatMessage(messages.legacyToolboxHelp)}
+                            helpTitle={props.intl.formatMessage(messages.help)}
+                        />
+                    )}
                     {showForceAccent && (
                         <div className={styles.setting}>
                             <label className={styles.label} htmlFor="settings-force-accent-dark-mode">
@@ -443,6 +465,8 @@ AppearanceSettings.propTypes = {
     intl: intlShape,
     forceAccentInDarkMode: PropTypes.bool.isRequired,
     modalBlurEnabled: PropTypes.bool.isRequired,
+    legacyToolbox: PropTypes.bool.isRequired,
+    onSetLegacyToolbox: PropTypes.func.isRequired,
     motionPreference: PropTypes.oneOf(['system', 'full', 'reduced']).isRequired,
     onChangeTheme: PropTypes.func.isRequired,
     onSetForceAccentInDarkMode: PropTypes.func.isRequired,

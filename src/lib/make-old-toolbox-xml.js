@@ -1,5 +1,5 @@
 import LazyScratchBlocks from './tw-lazy-scratch-blocks';
-import {defaultBlockColors} from './themes';
+import {blockColors as defaultBlockColors} from './themes/blocks/three.js';
 
 const categorySeparator = '<sep gap="36"/>';
 
@@ -858,7 +858,7 @@ const collectAppendedCategoryBlocks = categoriesXML => {
  * @returns {string} - a ScratchBlocks-style XML document for the contents of the toolbox.
  */
 const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categoriesXML = [],
-    costumeName = '', backdropName = '', soundName = '', colors = defaultBlockColors) {
+    costumeName = '', backdropName = '', soundName = '', colors = defaultBlockColors, vm, toolboxAPI) {
     isStage = isInitialSetup || isStage;
     const gap = [categorySeparator];
 
@@ -935,7 +935,11 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
     }
 
     everything.push(xmlClose);
+    if (vm) {
+        vm.emit('MAKE_TOOLBOX_XML', toolboxAPI, everything, isInitialSetup, isStage, targetId, categoriesXML,
+            costumeName, backdropName, soundName, colors);
+    }
     return everything.join('\n');
 };
 
-export default oldToolboxXML;
+export default makeToolboxXML;

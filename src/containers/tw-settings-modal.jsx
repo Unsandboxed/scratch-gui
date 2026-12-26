@@ -20,6 +20,7 @@ import {
     applyGlobalUiPreferences,
     readForceAccentInDarkModeSetting,
     readModalBlurEnabledSetting,
+    readLegacyToolboxSetting,
     readMotionPreferenceSetting,
     readRememberToolboxCategorySetting,
     readStageOnLeftSetting,
@@ -27,6 +28,7 @@ import {
     readUiScaleSetting,
     writeForceAccentInDarkModeSetting,
     writeModalBlurEnabledSetting,
+    writeLegacyToolboxSetting,
     writeMotionPreferenceSetting,
     writeRememberToolboxCategorySetting,
     writeStageOnLeftSetting,
@@ -666,6 +668,7 @@ const mapStateToProps = state => ({
     spriteSelectorDensity: readSpriteSelectorDensitySetting(),
     uiScale: readUiScaleSetting(),
     modalBlurEnabled: readModalBlurEnabledSetting(),
+    legacyToolbox: readLegacyToolboxSetting(),
     forceAccentInDarkMode: readForceAccentInDarkModeSetting(),
     motionPreference: readMotionPreferenceSetting(),
     rememberToolboxCategory: readRememberToolboxCategorySetting(),
@@ -725,6 +728,10 @@ const mapDispatchToProps = dispatch => ({
         applyGlobalUiPreferences();
         dispatch(refreshUiPreferences());
     },
+    onSetLegacyToolbox: enabled => {
+        writeLegacyToolboxSetting(enabled);
+        dispatch(refreshUiPreferences());
+    },
     onSetForceAccentInDarkMode: (enabled, currentTheme) => {
         writeForceAccentInDarkModeSetting(Boolean(enabled));
         const baseTheme = normalizeThemeInput(currentTheme, detectTheme());
@@ -749,6 +756,7 @@ const mapDispatchToProps = dispatch => ({
         writeUiScaleSetting(DEFAULT_UI_SCALE);
         writeMotionPreferenceSetting(DEFAULT_MOTION_PREFERENCE);
         writeModalBlurEnabledSetting(DEFAULT_MODAL_BLUR_ENABLED);
+        writeLegacyToolboxSetting(false);
         writeForceAccentInDarkModeSetting(DEFAULT_FORCE_ACCENT_IN_DARK_MODE);
         writeSpriteSelectorDensitySetting(DEFAULT_SPRITE_SELECTOR_DENSITY);
         writeStageOnLeftSetting(DEFAULT_STAGE_ON_LEFT);
