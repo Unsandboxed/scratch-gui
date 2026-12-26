@@ -6,6 +6,12 @@ See https://docs.turbowarp.org/development/getting-started to setup the complete
 
 If you just want to play with the GUI then it's the same process as upstream scratch-gui.
 
+## Project settings
+
+Unsandboxed starts with a 640x360 stage at 60 FPS, with sprite fencing and
+miscellaneous Scratch limits off. For projects that need Scratch settings,
+configure them individually, for example `/?size=480x360&fps=30&onscreen&limits#1367127226`.
+
 ## License
 
 TurboWarp's modifications to Scratch are licensed under the GNU General Public License v3.0. See LICENSE or https://www.gnu.org/licenses/ for details.

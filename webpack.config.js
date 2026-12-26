@@ -182,6 +182,7 @@ const base = {
     },
     plugins: [
         new webpack.ProvidePlugin({
+            Buffer: [browserLibs.buffer, 'Buffer'],
             process: browserLibs.process
         }),
         new CopyWebpackPlugin({

@@ -30,7 +30,7 @@ export const initialState = {
     },
     runtimeOptions: {
         maxClones: 300,
-        miscLimits: true,
+        miscLimits: false,
         fencing: false,
         stickyCamera: true
     },

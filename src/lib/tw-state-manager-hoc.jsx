@@ -348,15 +348,15 @@ const TWStateManager = function (WrappedComponent) {
                 }
             }
 
-            if (urlParams.has('offscreen')) {
+            if (urlParams.has('onscreen') || urlParams.has('offscreen')) {
                 this.props.vm.setRuntimeOptions({
-                    fencing: false
+                    fencing: !urlParams.has('offscreen')
                 });
             }
 
-            if (urlParams.has('limitless')) {
+            if (urlParams.has('limits') || urlParams.has('limitless')) {
                 this.props.vm.setRuntimeOptions({
-                    miscLimits: false
+                    miscLimits: !urlParams.has('limitless')
                 });
             }
 
@@ -464,18 +464,18 @@ const TWStateManager = function (WrappedComponent) {
                     searchParams.set('clones', runtimeOptions.maxClones);
                 }
 
-                if (!runtimeOptions.fencing) {
-                    searchParams.delete('onscreen');
-                } else {
+                searchParams.delete('offscreen');
+                if (runtimeOptions.fencing) {
                     searchParams.set('onscreen', '');
-                }
-/*
-                if (runtimeOptions.miscLimits) {
-                    searchParams.delete('limitless');
                 } else {
-                    searchParams.set('limitless', '');
+                    searchParams.delete('onscreen');
                 }
-*/
+                searchParams.delete('limitless');
+                if (runtimeOptions.miscLimits) {
+                    searchParams.set('limits', '');
+                } else {
+                    searchParams.delete('limits');
+                }
                 setSearchParams(searchParams);
             }
         }
