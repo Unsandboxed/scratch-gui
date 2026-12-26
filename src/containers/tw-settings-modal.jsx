@@ -20,6 +20,7 @@ import {
     applyGlobalUiPreferences,
     readForceAccentInDarkModeSetting,
     readModalBlurEnabledSetting,
+    setFlyoutHoverOverflow,
     readLegacyToolboxSetting,
     readMotionPreferenceSetting,
     readRememberToolboxCategorySetting,
@@ -50,6 +51,7 @@ const FLYOUT_PREVIEW_SIZE_VALUES = ['small', 'normal', 'large'];
 const LARGE_DELETE_CONFIRM_PATCH_VERSION = 2;
 
 const BLOCKLY_FEATURE_FLAG_DEFAULTS = {
+    enableFlyoutHoverOverflow: true,
     enableModernCategoryDeselect: true,
     enableModernFlyoutScrollToTopChevron: true,
     enableModernFlyoutEdgeFade: true,
@@ -341,6 +343,7 @@ const applyBlocklyFeatureFlags = settings => {
     const workspace = scratchBlocks.mainWorkspace;
     const toolbox = workspace && workspace.getToolbox ? workspace.getToolbox() : null;
     if (toolbox && toolbox.refreshModernUiState_) toolbox.refreshModernUiState_();
+    setFlyoutHoverOverflow(toolbox && toolbox.flyout_, settings.enableFlyoutHoverOverflow);
     if (toolbox && toolbox.updateDeleteOverlayBounds_) toolbox.updateDeleteOverlayBounds_();
     if (toolbox && toolbox.flyout_ && toolbox.flyout_.refreshModernUiState_) {
         toolbox.flyout_.refreshModernUiState_();

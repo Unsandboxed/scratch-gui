@@ -150,6 +150,13 @@ const writeStageOnLeftSetting = enabled => {
     window.localStorage.setItem(STAGE_ON_LEFT_STORAGE_KEY, enabled ? '1' : '0');
 };
 
+const setFlyoutHoverOverflow = (flyout, enabled) => {
+    if (!flyout || typeof flyout.declipOnHover_ !== 'boolean' || flyout.declipOnHover_ === enabled) return;
+    flyout.declipOnHover_ = enabled;
+    if (!enabled) flyout.handleMouseLeave_();
+    flyout.setMetrics_({}); // Resize the clip rectangle without changing the scroll position.
+};
+
 const applyGlobalUiPreferences = () => {
     if (typeof document === 'undefined') return;
 
@@ -179,6 +186,7 @@ export {
     DEFAULT_UI_SCALE,
     applyGlobalUiPreferences,
     motionIsReduced,
+    setFlyoutHoverOverflow,
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,
     readForceAccentInDarkModeSetting,

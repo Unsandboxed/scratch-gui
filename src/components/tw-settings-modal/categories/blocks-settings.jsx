@@ -55,6 +55,16 @@ const messages = defineMessages({
         description: 'Blocks setting label',
         id: 'tw.settingsModal.featureSaveScrollPosition'
     },
+    flyoutHoverOverflow: {
+        defaultMessage: 'Show wide blocks beyond the toolbox on hover',
+        description: 'Workspace setting for wide blocks in the palette',
+        id: 'tw.settingsModal.flyoutHoverOverflow'
+    },
+    flyoutHoverOverflowHelp: {
+        defaultMessage: 'Turn this off to keep blocks clipped to the edge of the toolbox.',
+        description: 'Help text for toolbox hover overflow',
+        id: 'tw.settingsModal.flyoutHoverOverflowHelp'
+    },
     featureSaveScrollPositionHelp: {
         defaultMessage: 'Keeps your previous toolbox scroll position when switching categories.',
         description: 'Help text for remembering toolbox scroll position setting',
@@ -170,15 +180,23 @@ const messages = defineMessages({
 const BLOCKS_OPTIONS = [
     {
         key: 'enableModernToolboxDeleteOverlay',
+        modernOnly: true,
         message: messages.featureModernToolboxDeleteOverlay,
         helpMessage: messages.featureModernToolboxDeleteOverlayHelp,
         searchTerms: ['toolbox delete overlay drag']
     },
     {
         key: 'enableCategoryScrollOffsetMemory',
+        modernOnly: true,
         message: messages.featureSaveScrollPosition,
         helpMessage: messages.featureSaveScrollPositionHelp,
         searchTerms: ['remember toolbox scroll position']
+    },
+    {
+        key: 'enableFlyoutHoverOverflow',
+        message: messages.flyoutHoverOverflow,
+        helpMessage: messages.flyoutHoverOverflowHelp,
+        searchTerms: ['flyout overflow clip palette']
     }
 ];
 
@@ -315,7 +333,8 @@ const BlocksSettings = props => {
                 />
             )}
 
-            {isModernStyle && BLOCKS_OPTIONS.map(option => {
+            {BLOCKS_OPTIONS.map(option => {
+                if (option.modernOnly && !isModernStyle) return null;
                 const label = props.intl.formatMessage(option.message);
                 const help = props.intl.formatMessage(option.helpMessage);
                 const searchTerms = option.searchTerms || [];

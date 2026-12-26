@@ -49,6 +49,7 @@ import {
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,
     readRememberToolboxCategorySetting,
+    setFlyoutHoverOverflow,
     writeLastToolboxCategorySetting
 } from '../lib/tw-ui-preferences';
 
@@ -195,6 +196,8 @@ class Blocks extends React.Component {
             Blocks.defaultOptions
         );
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+        setFlyoutHoverOverflow(this.workspace.getFlyout(),
+            this.ScratchBlocks.FeatureFlags.enableFlyoutHoverOverflow !== false);
         AddonHooks.blocklyWorkspace = this.workspace;
 
         if (readRememberToolboxCategorySetting()) {

@@ -422,7 +422,7 @@ const AppearanceSettings = props => {
                         />
                     )}
                     {showForceAccent && (
-                        <div className={styles.setting}>
+                        <div className={classNames(styles.setting, {[styles.active]: props.forceAccentInDarkMode})}>
                             <label className={styles.label} htmlFor="settings-force-accent-dark-mode">
                                 <span className={styles.checkboxLabel}>
                                     <FancyCheckbox
