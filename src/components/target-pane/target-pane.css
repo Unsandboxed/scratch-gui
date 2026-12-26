@@ -7,6 +7,10 @@
     flex-grow: 1;
 }
 
+.target-pane.stage-on-left {
+    flex-direction: row-reverse;
+}
+
 .stage-selector-wrapper {
     display: flex;
     flex-basis: 72px;
@@ -19,4 +23,14 @@
 
 [dir="rtl"] .stage-selector-wrapper {
     margin-right: calc($space / 2);
+}
+
+[dir="ltr"] .target-pane.stage-on-left .stage-selector-wrapper {
+    margin-left: 0;
+    margin-right: calc($space / 2);
+}
+
+[dir="rtl"] .target-pane.stage-on-left .stage-selector-wrapper {
+    margin-right: 0;
+    margin-left: calc($space / 2);
 }

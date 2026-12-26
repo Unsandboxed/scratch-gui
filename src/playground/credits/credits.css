@@ -5,7 +5,7 @@
 }
 
 body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     margin: 0;
     padding: 0;
     background: $page-background;

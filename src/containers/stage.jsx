@@ -228,7 +228,7 @@ class Stage extends React.Component {
             );
             if (distanceFromMouseDown > dragThreshold) {
                 this.cancelMouseDownTimeout();
-                if (e.shiftKey) {
+                if (this.state.button === 1) {
                     this.onStartCameraDrag(x, y);
                 } else {
                     this.onStartDrag(...this.state.mouseDownPosition);
@@ -357,27 +357,30 @@ class Stage extends React.Component {
             this.setState({colorInfo: this.getColorInfo(this.pickX, this.pickY)});
         } else {
             const isTouchEvent = window.TouchEvent && e instanceof TouchEvent;
-            if (e.button === 0 || isTouchEvent) {
-                if (e.shiftKey) {
-                    this.setState({
-                        mouseDown: true,
-                        mouseDownPosition: mousePosition,
-                        mouseDownTimeoutId: setTimeout(
-                            this.onStartCameraDrag.bind(this, x, y),
-                            400
-                        ),
-                        button: 1
-                    });
-                } else {
-                    this.setState({
-                        mouseDown: true,
-                        mouseDownPosition: mousePosition,
-                        mouseDownTimeoutId: setTimeout(
-                            this.onStartDrag.bind(this, mousePosition[0], mousePosition[1]),
-                            400
-                        )
-                    });
+            if (e.button === 1) {
+                // Use middle-click drag for camera panning.
+                this.setState({
+                    mouseDown: true,
+                    mouseDownPosition: mousePosition,
+                    mouseDownTimeoutId: setTimeout(
+                        this.onStartCameraDrag.bind(this, x, y),
+                        400
+                    ),
+                    button: 1
+                });
+                if (typeof e.preventDefault === 'function') {
+                    e.preventDefault();
                 }
+            } else if (e.button === 0 || isTouchEvent) {
+                this.setState({
+                    mouseDown: true,
+                    mouseDownPosition: mousePosition,
+                    mouseDownTimeoutId: setTimeout(
+                        this.onStartDrag.bind(this, mousePosition[0], mousePosition[1]),
+                        400
+                    ),
+                    button: null
+                });
             }
             const data = {
                 isDown: true,

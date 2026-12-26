@@ -6,7 +6,7 @@
     align-items: center;
     cursor: pointer;
     font-size: 0.75rem;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
     color: $looks-secondary;
     border-radius: 0.5rem;
 }

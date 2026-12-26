@@ -71,6 +71,7 @@ const implementGuiAPI = Scratch => {
             accent: theme && typeof theme.accent === 'string' ? theme.accent : null,
             gui: guiMode,
             blocks: theme && typeof theme.blocks === 'string' ? theme.blocks : null,
+            style: theme && typeof theme.style === 'string' ? theme.style : null,
             colors: {
                 modalBackground: readVar('--ui-modal-background'),
                 modalForeground: readVar('--ui-modal-foreground'),

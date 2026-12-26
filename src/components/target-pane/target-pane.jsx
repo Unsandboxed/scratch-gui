@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 
@@ -18,6 +19,8 @@ import styles from './target-pane.css';
  */
 const TargetPane = ({
     camera,
+    compactSpriteSelector,
+    spriteSelectorDensity,
     editingTarget,
     fileInputRef,
     hoveredTarget,
@@ -25,6 +28,7 @@ const TargetPane = ({
     onActivateBlocksTab,
     onChangeSpriteDirection,
     onChangeSpriteName,
+    onRenameSprite,
     onChangeSpriteRotationStyle,
     onChangeSpriteSize,
     onChangeSpriteVisibility,
@@ -49,28 +53,39 @@ const TargetPane = ({
     onSpriteUpload,
     onSurpriseSpriteClick,
     raiseSprites,
+    stageOnLeft,
     stage,
     stageSize,
     sprites,
+    uiPreferencesRevision,
     vm,
     ...componentProps
-}) => (
-    <div
-        className={styles.targetPane}
+}) => {
+    // Used only to re-render when persisted UI preferences change.
+    void uiPreferencesRevision;
+
+    return (<div
+        className={classNames(styles.targetPane, {
+            [styles.stageOnLeft]: stageOnLeft
+        })}
         {...componentProps}
     >
 
         <SpriteSelectorComponent
             camera={camera}
+            compact={compactSpriteSelector}
+            density={spriteSelectorDensity}
             editingTarget={editingTarget}
             hoveredTarget={hoveredTarget}
             raised={raiseSprites}
+            stageOnLeft={stageOnLeft}
             selectedId={editingTarget}
             spriteFileInput={fileInputRef}
             sprites={sprites}
             stageSize={stageSize}
             onChangeSpriteDirection={onChangeSpriteDirection}
             onChangeSpriteName={onChangeSpriteName}
+            onRenameSprite={onRenameSprite}
             onChangeSpriteRotationStyle={onChangeSpriteRotationStyle}
             onChangeSpriteSize={onChangeSpriteSize}
             onChangeSpriteVisibility={onChangeSpriteVisibility}
@@ -103,6 +118,7 @@ const TargetPane = ({
                 backdropCount={stage.costumeCount}
                 id={stage.id}
                 selected={stage.id === editingTarget}
+                stageOnLeft={stageOnLeft}
                 onSelect={onSelectSprite}
             />}
             <div>
@@ -116,7 +132,8 @@ const TargetPane = ({
             </div>
         </div>
     </div>
-);
+    );
+};
 
 const spriteShape = PropTypes.shape({
     costume: PropTypes.shape({
@@ -144,6 +161,8 @@ const spriteShape = PropTypes.shape({
 
 TargetPane.propTypes = {
     camera: PropTypes.object,
+    compactSpriteSelector: PropTypes.bool,
+    spriteSelectorDensity: PropTypes.oneOf(['comfortable', 'compact', 'ultra']),
     editingTarget: PropTypes.string,
     extensionLibraryVisible: PropTypes.bool,
     fileInputRef: PropTypes.func,
@@ -154,6 +173,7 @@ TargetPane.propTypes = {
     onActivateBlocksTab: PropTypes.func.isRequired,
     onChangeSpriteDirection: PropTypes.func,
     onChangeSpriteName: PropTypes.func,
+    onRenameSprite: PropTypes.func,
     onChangeSpriteRotationStyle: PropTypes.func,
     onChangeSpriteSize: PropTypes.func,
     onChangeSpriteVisibility: PropTypes.func,
@@ -182,8 +202,14 @@ TargetPane.propTypes = {
     spriteLibraryVisible: PropTypes.bool,
     sprites: PropTypes.objectOf(spriteShape),
     stage: spriteShape,
+    stageOnLeft: PropTypes.bool,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
+    uiPreferencesRevision: PropTypes.number,
     vm: PropTypes.instanceOf(VM)
+};
+
+TargetPane.defaultProps = {
+    compactSpriteSelector: false
 };
 
 export default TargetPane;

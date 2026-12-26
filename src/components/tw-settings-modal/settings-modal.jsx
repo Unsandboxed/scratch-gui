@@ -1,20 +1,16 @@
-import {defineMessages, FormattedMessage, intlShape, injectIntl} from 'react-intl';
+import {defineMessages, intlShape, injectIntl} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
-import bindAll from 'lodash.bindall';
 import Box from '../box/box.jsx';
 import Modal from '../../containers/modal.jsx';
-import FancyCheckbox from '../tw-fancy-checkbox/checkbox.jsx';
-import Input from '../forms/input.jsx';
-import BufferedInputHOC from '../forms/buffered-input-hoc.jsx';
-import DocumentationLink from '../tw-documentation-link/documentation-link.jsx';
+import AddonsIframeContainer from './categories/addons-iframe-container.jsx';
+import AppearanceSettings from './categories/appearance-settings.jsx';
+import BlocksSettings from './categories/blocks-settings.jsx';
+import ProjectSettings from './categories/project-settings.jsx';
+import downloadBlob from '../../lib/download-blob.js';
 import styles from './settings-modal.css';
-import helpIcon from './help-icon.svg';
-import {APP_NAME} from '../../lib/brand.js';
-
-
-const BufferedInput = BufferedInputHOC(Input);
+import {Theme} from '../../lib/themes';
 
 const messages = defineMessages({
     title: {
@@ -22,532 +18,222 @@ const messages = defineMessages({
         description: 'Title of settings modal',
         id: 'tw.settingsModal.title'
     },
-    help: {
-        defaultMessage: 'Click for help',
-        description: 'Hover text of help icon in settings',
-        id: 'tw.settingsModal.help'
+    categoryProject: {
+        defaultMessage: 'Project',
+        description: 'Settings modal category for project options',
+        id: 'tw.settingsModal.categoryProject'
+    },
+    categoryAppearance: {
+        defaultMessage: 'Appearance',
+        description: 'Settings modal category for appearance options',
+        id: 'tw.settingsModal.categoryAppearance'
+    },
+    categoryBlocks: {
+        defaultMessage: 'Workspace',
+        description: 'Settings modal category for blocks options',
+        id: 'tw.settingsModal.categoryBlocks'
+    },
+    categoryAddons: {
+        defaultMessage: 'Addons',
+        description: 'Settings modal category for addon options',
+        id: 'tw.settingsModal.categoryAddons'
+    },
+    searchSettings: {
+        defaultMessage: 'Search settings',
+        description: 'Placeholder for settings search input',
+        id: 'tw.settingsModal.searchSettings'
     }
 });
 
-const LearnMore = props => (
-    <React.Fragment>
-        {' '}
-        <DocumentationLink {...props}>
-            <FormattedMessage
-                defaultMessage="Learn more."
-                id="gui.alerts.cloudInfoLearnMore"
-            />
-        </DocumentationLink>
-    </React.Fragment>
+const CATEGORY_PROJECT = 'project';
+const CATEGORY_APPEARANCE = 'appearance';
+const CATEGORY_BLOCKS = 'blocks';
+const CATEGORY_ADDONS = 'addons';
+
+const SearchInput = props => (
+    <div className={styles.searchRow}>
+        <input
+            type="search"
+            className={styles.searchInput}
+            value={props.value}
+            onChange={e => props.onChange(e.target.value)}
+            placeholder={props.intl.formatMessage(messages.searchSettings)}
+        />
+    </div>
 );
 
-class UnwrappedSetting extends React.Component {
-    constructor (props) {
-        super(props);
-        bindAll(this, [
-            'handleClickHelp'
-        ]);
-        this.state = {
-            helpVisible: false
-        };
-    }
-    componentDidUpdate (prevProps) {
-        if (this.props.active && !prevProps.active) {
-            this.setState({
-                helpVisible: true
-            });
-        }
-    }
-    handleClickHelp () {
-        this.setState(prevState => ({
-            helpVisible: !prevState.helpVisible
-        }));
-    }
-    render () {
-        return (
-            <div
-                className={classNames(styles.setting, {
-                    [styles.active]: this.props.active
-                })}
-            >
-                <div className={styles.label}>
-                    {this.props.primary}
-                    <button
-                        className={styles.helpIcon}
-                        onClick={this.handleClickHelp}
-                        title={this.props.intl.formatMessage(messages.help)}
-                    >
-                        <img
-                            src={helpIcon}
-                            draggable={false}
-                        />
-                    </button>
-                </div>
-                {this.state.helpVisible && (
-                    <div className={styles.detail}>
-                        {this.props.help}
-                        {this.props.slug && <LearnMore slug={this.props.slug} />}
-                    </div>
-                )}
-                {this.props.secondary}
-            </div>
-        );
-    }
-}
-UnwrappedSetting.propTypes = {
+SearchInput.propTypes = {
     intl: intlShape,
-    active: PropTypes.bool,
-    help: PropTypes.node,
-    primary: PropTypes.node,
-    secondary: PropTypes.node,
-    slug: PropTypes.string
-};
-const Setting = injectIntl(UnwrappedSetting);
-
-const BooleanSetting = ({value, onChange, label, ...props}) => (
-    <Setting
-        {...props}
-        active={value}
-        primary={
-            <label className={styles.label}>
-                <FancyCheckbox
-                    className={styles.checkbox}
-                    checked={value}
-                    onChange={onChange}
-                />
-                {label}
-            </label>
-        }
-    />
-);
-BooleanSetting.propTypes = {
-    onChange: PropTypes.func.isRequired,
-    value: PropTypes.bool.isRequired,
-    label: PropTypes.node.isRequired
-};
-
-const HighQualityPen = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="High Quality Pen"
-                description="High quality pen setting"
-                id="tw.settingsModal.highQualityPen"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Allows pen projects to render at higher resolutions and disables some coordinate rounding in the editor. Not all projects benefit from this setting and it may impact performance."
-                description="High quality pen setting help"
-                id="tw.settingsModal.highQualityPenHelp"
-            />
-        }
-        slug="high-quality-pen"
-    />
-);
-
-const CustomFPS = props => (
-    <BooleanSetting
-        value={props.framerate !== 60}
-        onChange={props.onChange}
-        label={
-            <FormattedMessage
-                defaultMessage="30 FPS (Custom FPS)"
-                description="FPS setting"
-                id="tw.settingsModal.fps"
-            />
-        }
-        help={
-            <FormattedMessage
-                // eslint-disable-next-line max-len
-                defaultMessage="Runs scripts 30 times per second instead of 60. Most projects made in Scratch or TurboWarp will require this feature. {customFramerate}."
-                description="FPS setting help"
-                id="tw.settingsModal.fpsHelp"
-                values={{
-                    customFramerate: (
-                        <a
-                            onClick={props.onCustomizeFramerate}
-                            tabIndex="0"
-                        >
-                            <FormattedMessage
-                                defaultMessage="Click to use a framerate other than 30 or 60"
-                                description="FPS settings help"
-                                id="tw.settingsModal.fpsHelp.customFramerate"
-                            />
-                        </a>
-                    )
-                }}
-            />
-        }
-        slug="custom-fps"
-    />
-);
-CustomFPS.propTypes = {
-    framerate: PropTypes.number,
     onChange: PropTypes.func,
-    onCustomizeFramerate: PropTypes.func
+    value: PropTypes.string
 };
 
-const Interpolation = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Interpolation"
-                description="Interpolation setting"
-                id="tw.settingsModal.interpolation"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Makes projects appear smoother by interpolating sprite motion. Interpolation should not be used on 3D projects, raytracers, pen projects, and laggy projects as interpolation will make them run slower without making them appear smoother."
-                description="Interpolation setting help"
-                id="tw.settingsModal.interpolationHelp"
-            />
-        }
-        slug="interpolation"
-    />
-);
+const SettingsModalComponent = props => {
+    const [category, setCategory] = React.useState(props.initialCategory || CATEGORY_PROJECT);
+    const [searchQuery, setSearchQuery] = React.useState('');
 
-const StickyCamera = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Stick Sprites to Camera"
-                description="Sticky Camera setting"
-                id="tw.settingsModal.stickyCamera"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Sprites that go to the camera will instead go to the camera's final position on that frame, regardless of execution order."
-                description="Sticky Camera setting help"
-                id="tw.settingsModal.stickyCameraHelp"
-            />
-        }
-        slug="sticky-camera"
-    />
-);
+    const handleSelectCategory = nextCategory => {
+        setCategory(nextCategory);
+        setSearchQuery('');
+    };
 
-const InfiniteClones = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Infinite Clones"
-                description="Infinite Clones setting"
-                id="tw.settingsModal.infiniteClones"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Disables Scratch's 300 clone limit."
-                description="Infinite Clones setting help"
-                id="tw.settingsModal.infiniteClonesHelp"
-            />
-        }
-        slug="infinite-clones"
-    />
-);
+    React.useEffect(() => {
+        setCategory(props.initialCategory || CATEGORY_PROJECT);
+        setSearchQuery('');
+    }, [props.initialCategory]);
 
-const EnableFencing = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Enable Fencing"
-                description="Enable Fencing setting"
-                id="tw.settingsModal.enableFencing"
-            />
-        }
-        help={
-            <FormattedMessage
-                // eslint-disable-next-line max-len
-                defaultMessage="Legacy setting that keeps sprites from going off-screen. Might not work with Unsandboxed's Camera."
-                description="Enable Fencing setting help"
-                id="tw.settingsModal.enableFencingHelp"
-            />
-        }
-        slug="enable-fencing"
-    />
-);
+    return (
+        <Modal
+            className={styles.modalContent}
+            onRequestClose={props.onClose}
+            contentLabel={props.intl.formatMessage(messages.title)}
+            id="settingsModal"
+        >
+            <Box className={styles.body}>
+                <Box className={styles.menu}>
+                    <button
+                        type="button"
+                        className={classNames(styles.category, {[styles.active]: category === CATEGORY_PROJECT})}
+                        onClick={() => handleSelectCategory(CATEGORY_PROJECT)}
+                    >
+                        {props.intl.formatMessage(messages.categoryProject)}
+                    </button>
+                    <button
+                        type="button"
+                        className={classNames(styles.category, {[styles.active]: category === CATEGORY_APPEARANCE})}
+                        onClick={() => handleSelectCategory(CATEGORY_APPEARANCE)}
+                    >
+                        {props.intl.formatMessage(messages.categoryAppearance)}
+                    </button>
+                    <button
+                        type="button"
+                        className={classNames(styles.category, {[styles.active]: category === CATEGORY_BLOCKS})}
+                        onClick={() => handleSelectCategory(CATEGORY_BLOCKS)}
+                    >
+                        {props.intl.formatMessage(messages.categoryBlocks)}
+                    </button>
+                    <div className={styles.divider} />
+                    <button
+                        type="button"
+                        className={classNames(styles.category, {[styles.active]: category === CATEGORY_ADDONS})}
+                        onClick={() => handleSelectCategory(CATEGORY_ADDONS)}
+                    >
+                        {props.intl.formatMessage(messages.categoryAddons)}
+                    </button>
+                </Box>
 
-const RemoveMiscLimits = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Remove Miscellaneous Limits"
-                description="Remove Miscellaneous Limits setting"
-                id="tw.settingsModal.removeMiscLimits"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Removes sound effect limits and pen size limits."
-                description="Remove Miscellaneous Limits setting help"
-                id="tw.settingsModal.removeMiscLimitsHelp"
-            />
-        }
-        slug="remove-misc-limits"
-    />
-);
-
-const WarpTimer = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Warp Timer"
-                description="Warp Timer setting"
-                id="tw.settingsModal.warpTimer"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Makes scripts check if they are stuck in a long or infinite loop and run at a low framerate instead of getting stuck until the loop finishes. This fixes most crashes but has a significant performance impact, so it's only enabled by default in the editor."
-                description="Warp Timer help"
-                id="tw.settingsModal.warpTimerHelp"
-            />
-        }
-        slug="warp-timer"
-    />
-);
-
-const DisableCompiler = props => (
-    <BooleanSetting
-        {...props}
-        label={
-            <FormattedMessage
-                defaultMessage="Disable Compiler"
-                description="Disable Compiler setting"
-                id="tw.settingsModal.disableCompiler"
-            />
-        }
-        help={
-            <FormattedMessage
-                defaultMessage="Disables the {APP_NAME} compiler. You may want to enable this while editing projects so that scripts update immediately. Otherwise, you should never enable this."
-                description="Disable Compiler help"
-                id="tw.settingsModal.disableCompilerHelp"
-                values={{
-                    APP_NAME
-                }}
-            />
-        }
-        slug="disable-compiler"
-    />
-);
-
-const CustomStageSize = ({
-    customStageSizeEnabled,
-    stageWidth,
-    onStageWidthChange,
-    stageHeight,
-    onStageHeightChange
-}) => (
-    <Setting
-        active={customStageSizeEnabled}
-        primary={(
-            <div className={classNames(styles.label, styles.customStageSize)}>
-                <FormattedMessage
-                    defaultMessage="Custom Stage Size:"
-                    description="Custom Stage Size option"
-                    id="tw.settingsModal.customStageSize"
-                />
-                <BufferedInput
-                    value={stageWidth}
-                    onSubmit={onStageWidthChange}
-                    className={styles.customStageSizeInput}
-                    type="number"
-                    min="0"
-                    max="1024"
-                    step="1"
-                />
-                <span>{'×'}</span>
-                <BufferedInput
-                    value={stageHeight}
-                    onSubmit={onStageHeightChange}
-                    className={styles.customStageSizeInput}
-                    type="number"
-                    min="0"
-                    max="1024"
-                    step="1"
-                />
-            </div>
-        )}
-        secondary={
-            (stageWidth >= 1000 || stageHeight >= 1000) && (
-                <div className={styles.warning}>
-                    <FormattedMessage
-                        defaultMessage="Using a custom stage size this large is not recommended! Instead, use a lower size with the same aspect ratio and let fullscreen mode upscale it to match the user's display."
-                        description="Warning about using stages that are too large in settings modal"
-                        id="tw.settingsModal.largeStageWarning"
-                    />
-                    <LearnMore slug="custom-stage-size" />
-                </div>
-            )
-        }
-        help={(
-            <FormattedMessage
-                defaultMessage="Changes the size of the Scratch stage from 480x360 to something else. Try 640x360 to make the stage widescreen. Very few projects will handle this properly."
-                description="Custom Stage Size option"
-                id="tw.settingsModal.customStageSizeHelp"
-            />
-        )}
-        slug="custom-stage-size"
-    />
-);
-CustomStageSize.propTypes = {
-    customStageSizeEnabled: PropTypes.bool,
-    stageWidth: PropTypes.number,
-    onStageWidthChange: PropTypes.func,
-    stageHeight: PropTypes.number,
-    onStageHeightChange: PropTypes.func
+                <Box className={classNames(styles.content, {
+                    [styles.addonsContentPane]: category === CATEGORY_ADDONS
+                })}>
+                    {category !== CATEGORY_ADDONS && (
+                        <SearchInput
+                            intl={props.intl}
+                            value={searchQuery}
+                            onChange={setSearchQuery}
+                        />
+                    )}
+                    {category === CATEGORY_APPEARANCE ? (
+                        <div className={styles.categoryPane}>
+                            <AppearanceSettings
+                                {...props}
+                                searchQuery={searchQuery}
+                            />
+                        </div>
+                    ) : category === CATEGORY_BLOCKS ? (
+                        <div className={styles.categoryPane}>
+                            <BlocksSettings
+                                {...props}
+                                searchQuery={searchQuery}
+                            />
+                        </div>
+                    ) : category === CATEGORY_ADDONS ? (
+                        <div className={classNames(styles.categoryPane, styles.addonsCategoryPane)}>
+                            <AddonsIframeContainer />
+                        </div>
+                    ) : (
+                        <div className={styles.categoryPane}>
+                            <ProjectSettings
+                                {...props}
+                                searchQuery={searchQuery}
+                            />
+                        </div>
+                    )}
+                </Box>
+            </Box>
+        </Modal>
+    );
 };
-
-const StoreProjectOptions = ({onStoreProjectOptions}) => (
-    <div className={styles.setting}>
-        <div>
-            <button
-                onClick={onStoreProjectOptions}
-                className={styles.button}
-            >
-                <FormattedMessage
-                    defaultMessage="Store settings in project"
-                    description="Button in settings modal"
-                    id="tw.settingsModal.storeProjectOptions"
-                />
-            </button>
-            <p>
-                <FormattedMessage
-                    // eslint-disable-next-line max-len
-                    defaultMessage="Stores the selected settings in the project so they will be automatically applied when Unsandboxed loads this project. Warp timer and disable compiler will not be saved."
-                    description="Help text for the store settings in project button"
-                    id="tw.settingsModal.storeProjectOptionsHelp"
-                />
-            </p>
-        </div>
-    </div>
-);
-StoreProjectOptions.propTypes = {
-    onStoreProjectOptions: PropTypes.func
-};
-
-const Header = props => (
-    <div className={styles.header}>
-        {props.children}
-        <div className={styles.divider} />
-    </div>
-);
-Header.propTypes = {
-    children: PropTypes.node
-};
-
-const SettingsModalComponent = props => (
-    <Modal
-        className={styles.modalContent}
-        onRequestClose={props.onClose}
-        contentLabel={props.intl.formatMessage(messages.title)}
-        id="settingsModal"
-    >
-        <Box className={styles.body}>
-            <Header>
-                <FormattedMessage
-                    defaultMessage="Featured"
-                    description="Settings modal section"
-                    id="tw.settingsModal.featured"
-                />
-            </Header>
-            {!props.isEmbedded && (
-                <CustomStageSize
-                    {...props}
-                />
-            )}
-            <CustomFPS
-                framerate={props.framerate}
-                onChange={props.onFramerateChange}
-                onCustomizeFramerate={props.onCustomizeFramerate}
-            />
-            <HighQualityPen
-                value={props.highQualityPen}
-                onChange={props.onHighQualityPenChange}
-            />
-            <StickyCamera
-                value={props.stickyCamera}
-                onChange={props.onStickyCameraChange}
-            />
-            <WarpTimer
-                value={props.warpTimer}
-                onChange={props.onWarpTimerChange}
-            />
-            <Header>
-                <FormattedMessage
-                    defaultMessage="Remove Limits"
-                    description="Settings modal section"
-                    id="tw.settingsModal.removeLimits"
-                />
-            </Header>
-            <InfiniteClones
-                value={props.infiniteClones}
-                onChange={props.onInfiniteClonesChange}
-            />
-            <RemoveMiscLimits
-                value={props.removeLimits}
-                onChange={props.onRemoveLimitsChange}
-            />
-            <Header>
-                <FormattedMessage
-                    defaultMessage="Danger Zone"
-                    description="Settings modal section"
-                    id="tw.settingsModal.dangerZone"
-                />
-            </Header>
-            <DisableCompiler
-                value={props.disableCompiler}
-                onChange={props.onDisableCompilerChange}
-            />
-            <EnableFencing
-                value={props.enableFencing}
-                onChange={props.onEnableFencingChange}
-            />
-            <Interpolation
-                value={props.interpolation}
-                onChange={props.onInterpolationChange}
-            />
-            {!props.isEmbedded && (
-                <StoreProjectOptions
-                    {...props}
-                />
-            )}
-        </Box>
-    </Modal>
-);
 
 SettingsModalComponent.propTypes = {
-    intl: intlShape,
-    onClose: PropTypes.func,
-    isEmbedded: PropTypes.bool,
-    framerate: PropTypes.number,
-    onFramerateChange: PropTypes.func,
-    onCustomizeFramerate: PropTypes.func,
-    highQualityPen: PropTypes.bool,
-    onHighQualityPenChange: PropTypes.func,
-    interpolation: PropTypes.bool,
-    onInterpolationChange: PropTypes.func,
-    stickyCamera: PropTypes.bool,
-    onStickyCameraChange: PropTypes.func,
-    infiniteClones: PropTypes.bool,
-    onInfiniteClonesChange: PropTypes.func,
-    enableFencing: PropTypes.bool,
-    onEnableFencingChange: PropTypes.func,
-    removeLimits: PropTypes.bool,
-    onRemoveLimitsChange: PropTypes.func,
-    warpTimer: PropTypes.bool,
-    onWarpTimerChange: PropTypes.func,
+    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.bool),
+    cloneLimit: PropTypes.number,
+    confirmLargeStackDelete: PropTypes.bool,
     disableCompiler: PropTypes.bool,
-    onDisableCompilerChange: PropTypes.func
+    enableFencing: PropTypes.bool,
+    flyoutPreviewSize: PropTypes.oneOf(['small', 'normal', 'large']),
+    framerate: PropTypes.number,
+    forceAccentInDarkMode: PropTypes.bool,
+    highQualityPen: PropTypes.bool,
+    infiniteClones: PropTypes.bool,
+    initialCategory: PropTypes.oneOf([CATEGORY_PROJECT, CATEGORY_APPEARANCE, CATEGORY_BLOCKS, CATEGORY_ADDONS]),
+    interpolation: PropTypes.bool,
+    intl: intlShape,
+    isEmbedded: PropTypes.bool,
+    motionPreference: PropTypes.oneOf(['system', 'full', 'reduced']),
+    modalBlurEnabled: PropTypes.bool,
+    onApplyStagePreset: PropTypes.func,
+    onChangeTheme: PropTypes.func,
+    onClose: PropTypes.func,
+    onCustomizeFramerate: PropTypes.func,
+    onDisableCompilerChange: PropTypes.func,
+    onEnableFencingChange: PropTypes.func,
+    onExportSettings: PropTypes.func,
+    onFramerateChange: PropTypes.func,
+    onHighQualityPenChange: PropTypes.func,
+    onInfiniteClonesChange: PropTypes.func,
+    onInterpolationChange: PropTypes.func,
+    onRemoveLimitsChange: PropTypes.func,
+    onResetBlocklyFeatureFlags: PropTypes.func,
+    onResetProjectSettings: PropTypes.func,
+    onResetWorkspaceSettings: PropTypes.func,
+    onSetBlocklyFeatureFlag: PropTypes.func,
+    onSetCloneLimit: PropTypes.func,
+    onSetForceAccentInDarkMode: PropTypes.func,
+    onSetConfirmLargeStackDelete: PropTypes.func,
+    onSetFlyoutPreviewSize: PropTypes.func,
+    onSetInfiniteClones: PropTypes.func,
+    onSetModalBlurEnabled: PropTypes.func,
+    onSetMotionPreference: PropTypes.func,
+    onSetRememberToolboxCategory: PropTypes.func,
+    onSetStageOnLeft: PropTypes.func,
+    onResetAppearanceSettings: PropTypes.func,
+    onResetBlocksSettings: PropTypes.func,
+    onSetSnapStrength: PropTypes.func,
+    onSetSpriteSelectorDensity: PropTypes.func,
+    onSetTurboMode: PropTypes.func,
+    onSetUiScale: PropTypes.func,
+    onStickyCameraChange: PropTypes.func,
+    onWarpTimerChange: PropTypes.func,
+    rememberToolboxCategory: PropTypes.bool,
+    stageOnLeft: PropTypes.bool,
+    removeLimits: PropTypes.bool,
+    snapStrength: PropTypes.oneOf(['soft', 'normal', 'strong']),
+    spriteSelectorDensity: PropTypes.oneOf(['comfortable', 'compact', 'ultra']),
+    stickyCamera: PropTypes.bool,
+    theme: PropTypes.instanceOf(Theme),
+    turboMode: PropTypes.bool,
+    uiScale: PropTypes.number,
+    warpTimer: PropTypes.bool
+};
+
+const exportSettingsToFile = settings => {
+    const blob = new Blob([JSON.stringify(settings)]);
+    downloadBlob('unsandboxed-addon-settings.json', blob);
+};
+
+SettingsModalComponent.defaultProps = {
+    initialCategory: CATEGORY_PROJECT,
+    onExportSettings: exportSettingsToFile
 };
 
 export default injectIntl(SettingsModalComponent);

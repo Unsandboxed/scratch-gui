@@ -17,18 +17,18 @@
 @import "../../css/colors.css";
 @import "../../css/filters.css";
 
-body {
+.container {
     background-color: $page-background;
     color: $page-foreground;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    margin: 0;
+    font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
 }
 
-a[href] {
+.container a[href] {
     color: $link-color;
     text-decoration: underline;
 }
-a:active, a:focus {
+.container a:active,
+.container a:focus {
     outline: none;
     box-shadow: 0 0 0 3px $looks-transparent;
 }

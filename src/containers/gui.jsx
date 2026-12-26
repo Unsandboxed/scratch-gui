@@ -44,6 +44,7 @@ import GUIComponent from '../components/gui/gui.jsx';
 import {setIsScratchDesktop} from '../lib/isScratchDesktop.js';
 import TWFullScreenResizerHOC from '../lib/tw-fullscreen-resizer-hoc.jsx';
 import TWThemeManagerHOC from './tw-theme-manager-hoc.jsx';
+import {applyGlobalUiPreferences} from '../lib/tw-ui-preferences';
 
 const {RequestMetadata, setMetadata, unsetMetadata} = storage.scratchFetch;
 
@@ -60,9 +61,15 @@ const setProjectIdMetadata = projectId => {
 class GUI extends React.Component {
     componentDidMount () {
         setIsScratchDesktop(this.props.isScratchDesktop);
+        applyGlobalUiPreferences();
+        this.motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.motionQuery?.addEventListener?.('change', applyGlobalUiPreferences);
         this.props.onStorageInit(storage);
         this.props.onVmInit(this.props.vm);
         setProjectIdMetadata(this.props.projectId);
+    }
+    componentWillUnmount () {
+        this.motionQuery?.removeEventListener?.('change', applyGlobalUiPreferences);
     }
     componentDidUpdate (prevProps) {
         if (this.props.projectId !== prevProps.projectId) {

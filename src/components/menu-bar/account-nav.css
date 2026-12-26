@@ -14,7 +14,7 @@
     text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: $ui-white;
+    color: var(--theme-menu-bar-foreground, $ui-white);
     font-size: .75rem;
     font-weight: normal;
 }
@@ -44,6 +44,10 @@
   display: inline-block;
   padding-bottom: .0625rem;
   vertical-align: middle;
+}
+
+.dropdown-caret-icon {
+    filter: var(--theme-menu-icon-filter, none);
 }
 
 .user-info .profile-name {

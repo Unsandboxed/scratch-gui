@@ -23,6 +23,8 @@ class SpriteSelectorItem extends React.PureComponent {
             'handleDuplicate',
             'handleExport',
             'handleRename',
+            'handleToggleVisibility',
+            'handleRenameSprite',
             'handleMouseEnter',
             'handleMouseLeave',
             'handleMouseDown',
@@ -106,6 +108,17 @@ class SpriteSelectorItem extends React.PureComponent {
         e.stopPropagation();
         this.props.onRenameButtonClick(this.props.id);
     }
+    handleRenameSprite (name) {
+        if (typeof this.props.onRenameSprite !== 'function') return;
+        this.props.onRenameSprite(this.props.id, name);
+    }
+    handleToggleVisibility (e) {
+        e.stopPropagation();
+        e.preventDefault();
+        const target = this.props.vm.runtime.getTargetById(this.props.id);
+        if (!target || target.isStage) return;
+        target.setVisible(!target.visible);
+    }
     handleMouseLeave () {
         this.props.dispatchSetHoveredSprite(null);
     }
@@ -126,6 +139,7 @@ class SpriteSelectorItem extends React.PureComponent {
             onDuplicateButtonClick,
             onExportButtonClick,
             onRenameButtonClick,
+            onRenameSprite,
             dragPayload,
             receivedBlocks,
             costumeURL,
@@ -142,9 +156,13 @@ class SpriteSelectorItem extends React.PureComponent {
                 onDuplicateButtonClick={onDuplicateButtonClick ? this.handleDuplicate : null}
                 onExportButtonClick={onExportButtonClick ? this.handleExport : null}
                 onRenameButtonClick={onRenameButtonClick ? this.handleRename : null}
+                onRenameSprite={this.handleRenameSprite}
+                onToggleVisibility={this.handleToggleVisibility}
                 onMouseDown={this.handleMouseDown}
                 onMouseEnter={this.handleMouseEnter}
                 onMouseLeave={this.handleMouseLeave}
+                compact={this.props.compact}
+                isModern={this.props.isModern}
                 {...props}
             />
         );
@@ -164,18 +182,22 @@ SpriteSelectorItem.propTypes = {
     onClick: PropTypes.func,
     onDeleteButtonClick: PropTypes.func,
     onRenameButtonClick: PropTypes.func,
+    onRenameSprite: PropTypes.func,
     onDrag: PropTypes.func.isRequired,
     onDuplicateButtonClick: PropTypes.func,
     onExportButtonClick: PropTypes.func,
     receivedBlocks: PropTypes.bool.isRequired,
     selected: PropTypes.bool,
-    vm: PropTypes.instanceOf(VM).isRequired
+    vm: PropTypes.instanceOf(VM).isRequired,
+    isModern: PropTypes.bool,
+    compact: PropTypes.bool,
 };
 
 const mapStateToProps = (state, {id}) => ({
     dragging: state.scratchGui.assetDrag.dragging,
     receivedBlocks: state.scratchGui.hoveredTarget.receivedBlocks &&
             state.scratchGui.hoveredTarget.sprite === id,
+    isModern: state.scratchGui.theme.theme.style === 'modern',
     vm: state.scratchGui.vm
 });
 const mapDispatchToProps = dispatch => ({

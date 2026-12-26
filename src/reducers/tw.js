@@ -17,6 +17,7 @@ const SET_HAS_CLOUD_VARIABLES = 'tw/SET_HAS_CLOUD_VARIABLES';
 const SET_CLOUD_HOST = 'tw/SET_CLOUD_HOST';
 const SET_PLATFORM_MISMATCH_DETAILS = 'tw/SET_PLATFORM_MISMATCH_DETAILS';
 const SET_PROJECT_ERROR = 'tw/SET_PROJECT_ERROR';
+const REFRESH_UI_PREFERENCES = 'tw/REFRESH_UI_PREFERENCES';
 
 export const initialState = {
     framerate: 60,
@@ -53,7 +54,8 @@ export const initialState = {
         platform: null,
         callback: null
     },
-    projectError: null
+    projectError: null,
+    uiPreferencesRevision: 0
 };
 
 const reducer = function (state, action) {
@@ -140,6 +142,10 @@ const reducer = function (state, action) {
     case SET_PROJECT_ERROR:
         return Object.assign({}, state, {
             projectError: action.projectError
+        });
+    case REFRESH_UI_PREFERENCES:
+        return Object.assign({}, state, {
+            uiPreferencesRevision: state.uiPreferencesRevision + 1
         });
     default:
         return state;
@@ -279,6 +285,12 @@ const setProjectError = function (projectError) {
     };
 };
 
+const refreshUiPreferences = function () {
+    return {
+        type: REFRESH_UI_PREFERENCES
+    };
+};
+
 export {
     reducer as default,
     initialState as twInitialState,
@@ -300,5 +312,6 @@ export {
     setHasCloudVariables,
     setCloudHost,
     setPlatformMismatchDetails,
-    setProjectError
+    setProjectError,
+    refreshUiPreferences
 };

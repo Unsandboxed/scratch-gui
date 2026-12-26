@@ -21,7 +21,27 @@ const blockColors = {
     checkboxActiveBorder: '#4a5a65'
 };
 
+// Per-style accent colors for the "Default" accent in non-Classic themes.
+// Each entry overrides the standard gray accent to complement that style's aesthetic.
+const STYLE_GUI_COLORS = {
+    modern: {
+        'motion-primary': '#4878a0',
+        'motion-primary-transparent': '#4878a0e6',
+        'motion-tertiary': '#2e5a7e',
+        'looks-secondary': '#4878a0',
+        'looks-transparent': '#4878a059',
+        'looks-light-transparent': '#4878a026',
+        'looks-secondary-dark': 'hsla(207, 37%, 32%, 1)',
+        'extensions-primary': 'hsla(207, 37%, 54%, 1)',
+        'extensions-tertiary': 'hsla(207, 37%, 22%, 1)',
+        'extensions-transparent': 'hsla(207, 37%, 54%, 0.35)',
+        'extensions-light': 'hsla(207, 37%, 84%, 1)',
+        'drop-highlight': '#8ab5d4'
+    }
+};
+
 export {
     guiColors,
-    blockColors
+    blockColors,
+    STYLE_GUI_COLORS
 };

@@ -6,11 +6,15 @@
     height: 100%;
     display: flex;
     flex-direction: column;
+    zoom: var(--tw-editor-ui-scale, 1);
 }
 
 .body-wrapper {
     flex-grow: 1;
     background-color: $ui-primary;
+    background-image: var(--theme-body-background-image);
+    background-blend-mode: var(--theme-body-blend-mode);
+    position: relative;
 }
 
 .body-wrapper * {
@@ -34,6 +38,10 @@
         TW: and also fix double horizontal scrollbar at some screen sizes in paint editor
     */
     overflow: hidden;
+}
+
+.flex-wrapper-reversed {
+    flex-direction: row-reverse;
 }
 
 .editor-wrapper {
@@ -60,10 +68,12 @@
     height: $stage-menu-height;
     width: 250px; /* Match width of the toolbox */
     display: flex;
-    align-items: flex-end;
+    align-items: var(--theme-tab-align, flex-end);
+    gap: var(--theme-tab-gap, 0);
+    padding-inline: var(--theme-tab-list-inset, 0);
     flex-shrink: 0;
 
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-display-font-family, var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif));
     font-weight: 500;
     font-size: 0.80rem;
 
@@ -72,22 +82,44 @@
     border-bottom: 0 !important;
 
     color: $text-primary;
+    backdrop-filter: var(--theme-panel-backdrop-filter);
+    -webkit-backdrop-filter: var(--theme-panel-backdrop-filter);
+    position: relative;
+}
+
+.tab-list::before {
+    content: "";
+    position: absolute;
+    top: -0.4rem;
+    right: 0.6rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    pointer-events: none;
+    display: none;
 }
 
 .tab {
     flex-grow: 1;
-    height: 80%;
+    height: var(--theme-tab-height, 80%);
     margin-bottom: 0;
-    transition: 0.15s ease-out;
+    transition: transform var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        background-image var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        box-shadow var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        border-color var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        color var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out);
 
-    border-radius: 1rem 1rem 0 0;
+    border-radius: var(--theme-ui-tab-radius, 1rem 1rem 0 0);
     border: 1px solid $ui-black-transparent;
+    border-color: var(--theme-panel-border, $ui-black-transparent);
 
-    padding: 0.125rem 1.25rem 0;
+    padding: var(--theme-tab-padding, 0.125rem 1.25rem 0);
     font-size: 0.75rem;
 
-    background-color: $ui-tertiary;
-    color: $text-primary-transparent;
+    background-color: var(--theme-tab-background-color, $ui-tertiary);
+    background-image: var(--theme-tab-background-image, var(--theme-panel-background-image));
+    box-shadow: var(--theme-tab-shadow, inset 0 1px 0 var(--theme-panel-highlight, transparent));
+    text-shadow: var(--theme-tab-text-shadow, none);
+    color: var(--theme-tab-unselected-foreground, $text-primary-transparent);
 
     display: flex;
     justify-content: center;
@@ -103,11 +135,11 @@
 }
 
 [dir="ltr"] .tab {
-    margin-left: -0.5rem;
+    margin-left: var(--theme-tab-overlap, -0.5rem);
 }
 
 [dir="rtl"] .tab {
-    margin-right: -0.5rem;
+    margin-right: var(--theme-tab-overlap, -0.5rem);
 }
 
 [dir="ltr"] .tab:nth-of-type(1) {
@@ -130,13 +162,24 @@
 }
 
 .tab:hover {
-  background-color: $ui-primary;
+    background-color: var(--theme-tab-hover-background-color, $ui-primary);
+    background-image: var(--theme-tab-hover-background-image, var(--theme-tab-background-image, var(--theme-panel-background-image)));
+        transform: translateY(var(--theme-ui-hover-translate-y, 0px));
+}
+
+.tab:active {
+    background-color: var(--theme-tab-active-background-color, var(--theme-tab-selected-background-color, $ui-white));
+    background-image: var(--theme-tab-active-background-image, var(--theme-tab-selected-background-image, var(--theme-tab-background-image, var(--theme-panel-background-image))));
+    box-shadow: var(--theme-tab-active-shadow, var(--theme-tab-selected-shadow, var(--theme-tab-shadow, inset 0 1px 0 var(--theme-panel-highlight, transparent))));
+    transform: translateY(var(--theme-tab-active-translate-y, 1px));
 }
 
 .tab.is-selected {
-    height: 90%;
-    color: $looks-secondary;
-    background-color: $ui-white;
+        height: var(--theme-tab-selected-height, 90%);
+        color: var(--theme-tab-selected-foreground, $looks-secondary);
+        background-color: var(--theme-tab-selected-background-color, $ui-white);
+        background-image: var(--theme-tab-selected-background-image, var(--theme-tab-background-image, var(--theme-panel-background-image)));
+        box-shadow: var(--theme-tab-selected-shadow, var(--theme-tab-shadow, inset 0 1px 0 var(--theme-panel-highlight, transparent)));
     z-index: 4; /* Make sure selected is always above */
 }
 
@@ -254,6 +297,7 @@
 
     padding-top: $space;
     min-height: 0; /* this makes it work in Firefox */
+    box-shadow: var(--theme-panel-shadow);
 
     /*
         For making the sprite-selector a scrollable pane
@@ -275,6 +319,20 @@
 
     border: 1px solid $looks-secondary;
     box-sizing: content-box; /* To match scratch-block vertical toolbox borders */
+}
+
+.flex-wrapper-reversed .extension-button-container {
+    border-bottom-left-radius: $space;
+}
+
+[dir="rtl"] .flex-wrapper-reversed .extension-button-container {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: $space;
+}
+
+[data-theme-style='modern'] .extension-button-container {
+    width: 100px;
+    box-sizing: border-box;
 }
 
 $fade-out-distance: 15px;

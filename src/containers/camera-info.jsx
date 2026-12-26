@@ -1,6 +1,7 @@
 import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
+import {connect} from 'react-redux';
 
 import CameraInfoComponent from '../components/camera-info/camera-info.jsx';
 
@@ -13,7 +14,7 @@ class CameraInfo extends React.Component {
         ]);
 
         this.state = {
-            isCollapsed: false
+            isCollapsed: true
         };
     }
 
@@ -36,6 +37,7 @@ class CameraInfo extends React.Component {
 
 CameraInfo.propTypes = {
     ...CameraInfoComponent.propTypes,
+    isModern: PropTypes.bool,
     onChangeX: PropTypes.func,
     onChangeY: PropTypes.func,
     onChangeZoom: PropTypes.func,
@@ -47,4 +49,8 @@ CameraInfo.propTypes = {
     direction: PropTypes.number
 };
 
-export default CameraInfo;
+const mapStateToProps = state => ({
+    isModern: state.scratchGui.theme.theme.style === 'modern'
+});
+
+export default connect(mapStateToProps)(CameraInfo);

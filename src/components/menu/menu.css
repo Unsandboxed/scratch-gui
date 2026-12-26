@@ -3,13 +3,15 @@
 .menu {
     position: absolute;
     border: 1px solid $ui-black-transparent;
-    border-radius: 0 0 8px 8px;
-    background-color: $menu-bar-background;
-    padding: 0;
+    border-color: var(--theme-menu-popup-border, $ui-black-transparent);
+    border-radius: var(--theme-menu-radius, 0 0 8px 8px);
+    background-color: var(--theme-menu-popup-background, $menu-bar-background);
+    background-image: var(--theme-menu-surface-image, none);
+    padding: var(--theme-menu-padding, 0);
     margin: 0;
     min-width: 186px;
     overflow: visible;
-    box-shadow: 0 8px 8px 0 $shadow;
+    box-shadow: var(--theme-menu-popup-shadow, 0 8px 8px 0 $shadow);
 }
 
 .menu.left {
@@ -25,16 +27,22 @@
     line-height: 34px;
     white-space: nowrap;
     padding: 0 10px;
+    margin: var(--theme-menu-item-margin, 0);
+    border-radius: var(--theme-menu-item-radius, 0);
     font-size: .75rem;
-    margin: 0;
     font-weight: bold;
     position: relative;
+    text-shadow: var(--theme-menu-item-text-shadow, none);
+    transition: transform var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        background-color var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        color var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out);
 }
 
 .menu-item.active,
 .menu-item:hover,
 .menu-item.expanded {
-    background-color: $ui-black-transparent;
+    background-color: var(--theme-menu-item-hover-background, $ui-black-transparent);
+    transform: translateY(var(--theme-ui-hover-translate-y, 0px));
 }
 
 .menu-item.hoverable {
@@ -42,7 +50,7 @@
 }
 
 .menu-section {
-    border-top: 1px solid $ui-black-transparent;
+    border-top: 1px solid var(--theme-menu-section-border, $ui-black-transparent);
 }
 
 .submenu {
@@ -67,8 +75,8 @@
     position: relative;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-color: $menu-bar-foreground $menu-bar-background;
-    border-radius: 8px;
+    scrollbar-color: var(--theme-menu-scrollbar-thumb, $menu-bar-foreground) $menu-bar-background;
+    border-radius: var(--theme-submenu-radius, 8px);
 }
 
 .menu-item.expanded > .submenu {
@@ -90,7 +98,7 @@
 }
 
 .submenu > .menu::-webkit-scrollbar-thumb {
-    background-color: $menu-bar-foreground;
+    background-color: var(--theme-menu-scrollbar-thumb, $menu-bar-foreground);
     border-radius: 12px;
     border: 3px solid $menu-bar-background;
 }

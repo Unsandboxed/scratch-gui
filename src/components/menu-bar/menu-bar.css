@@ -25,12 +25,18 @@
         but fixes [FFx + Safari] [resize window down + scroll to the right] bug.
         width: 100%;
     */
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--theme-display-font-family, var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif));
     font-size: $menu-bar-standard-font-size;
     font-weight: bold;
     background-color: $menu-bar-background;
     background-image: $menu-bar-background-image;
-    color: $menu-bar-foreground;
+    backdrop-filter: var(--theme-menu-backdrop-filter);
+    -webkit-backdrop-filter: var(--theme-menu-backdrop-filter);
+    box-shadow: var(--theme-menu-shadow);
+    border-bottom: 1px solid var(--theme-menu-border);
+    color: var(--theme-menu-bar-foreground, $menu-bar-foreground);
+    position: relative;
+    overflow: visible;
 }
 
 .main-menu {
@@ -63,6 +69,13 @@
     align-items: center;
     white-space: nowrap;
     height: $menu-bar-height;
+    transition: transform var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        background-color var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out),
+        text-shadow var(--theme-ui-motion-duration, 0.15s) var(--theme-ui-motion-ease, ease-out);
+}
+
+.menu-bar-item > img:not(.scratch-logo):not(.profile-icon):not(.remix-button-icon) {
+    filter: var(--theme-menu-icon-filter, none);
 }
 
 .menu-bar-item.hoverable {
@@ -71,7 +84,9 @@
 
 .menu-bar-item.active,
 .menu-bar-item.hoverable:hover {
-    background-color: $ui-black-transparent;
+    background-color: var(--theme-menu-item-hover-background, $ui-black-transparent);
+    text-shadow: var(--theme-menu-item-text-shadow, none);
+    transform: translateY(var(--theme-ui-hover-translate-y, 0px));
 }
 
 .menu-bar-item.growable {
@@ -98,6 +113,7 @@
 .menu-bar-menu {
     margin-top: $menu-bar-height;
     z-index: $z-index-menu-bar;
+    color: $menu-bar-foreground;
 }
 
 .feedback-link {
@@ -176,6 +192,7 @@
 .dropdown-caret-icon {
     width: 0.5rem;
     height: 0.5rem;
+    filter: var(--theme-menu-icon-filter, none);
 }
 
 [dir="ltr"] .dropdown-caret-icon {

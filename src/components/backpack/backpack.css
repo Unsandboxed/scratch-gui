@@ -27,6 +27,16 @@
     border-top-left-radius: $space;
 }
 
+[dir="ltr"] :global([class*="gui_flex-wrapper-reversed_"]) .backpack-header {
+    border-top-right-radius: 0;
+    border-top-left-radius: $space;
+}
+
+[dir="rtl"] :global([class*="gui_flex-wrapper-reversed_"]) .backpack-header {
+    border-top-left-radius: 0;
+    border-top-right-radius: $space;
+}
+
 .backpack-list {
     position: relative;
     display: flex;

@@ -3,9 +3,15 @@ import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import bindAll from 'lodash.bindall';
 import {applyGuiColors} from '../lib/themes/guiHelpers';
-import {BLOCKS_CUSTOM, Theme} from '../lib/themes';
+import {Theme} from '../lib/themes';
 import {detectTheme, onSystemPreferenceChange} from '../lib/themes/themePersistance';
 import {setTheme} from '../reducers/theme';
+
+const themesAreEquivalent = (left, right) => Boolean(left && right) &&
+    left.accent === right.accent &&
+    left.gui === right.gui &&
+    left.blocks === right.blocks &&
+    left.style === right.style;
 
 const TWThemeManagerHOC = function (WrappedComponent) {
     class TWThemeManagerComponent extends React.Component {
@@ -28,10 +34,19 @@ const TWThemeManagerHOC = function (WrappedComponent) {
             this.removeListeners();
         }
         handleSystemThemeChange () {
-            let newTheme = detectTheme();
-            if (this.props.reduxTheme.blocks === BLOCKS_CUSTOM) {
-                newTheme = newTheme.set('blocks', BLOCKS_CUSTOM);
+            const currentTheme = this.props.reduxTheme;
+            const detectedTheme = detectTheme();
+            const newTheme = new Theme(
+                currentTheme.accent,
+                detectedTheme.gui,
+                currentTheme.blocks,
+                currentTheme.style
+            );
+
+            if (themesAreEquivalent(newTheme, currentTheme)) {
+                return;
             }
+
             this.props.onChangeTheme(newTheme);
         }
         render () {

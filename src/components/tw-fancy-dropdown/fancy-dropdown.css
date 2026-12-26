@@ -1,0 +1,109 @@
+.trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    cursor: pointer;
+    border-color: var(--looks-secondary, #855cd6);
+    color: var(--text-primary, #575e75);
+}
+
+.trigger:focus {
+    outline: none;
+    border-color: var(--looks-secondary, #855cd6);
+    box-shadow: 0 0 0 3px var(--looks-light-transparent, rgba(133, 92, 214, 0.15));
+}
+
+.caretImage {
+    width: 12px;
+    height: 12px;
+    margin-left: 0.55rem;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
+.layer {
+    position: fixed;
+    z-index: 20000;
+    min-width: 180px;
+    max-width: min(520px, calc(100vw - 16px));
+    opacity: 0;
+    transform: translateY(0);
+    transition: transform 0.25s, opacity 0.25s;
+}
+
+.layer.open {
+    opacity: 1;
+}
+
+.panel {
+    position: relative;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    border-radius: 4px;
+    background: var(--looks-secondary, #855cd6);
+    box-shadow: 0 0 8px 1px rgba(0, 0, 0, 0.3);
+    padding: 4px;
+    color: #fff;
+    overflow: visible;
+}
+
+.arrow {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: inherit;
+    border-color: inherit;
+    border-style: solid;
+    transform: rotate(45deg);
+}
+
+.arrowTop {
+    top: -9px;
+    border-width: 1px 0 0 1px;
+}
+
+.arrowBottom {
+    bottom: -9px;
+    border-width: 0 1px 1px 0;
+}
+
+.content {
+    border-radius: 2px;
+    max-height: 300px;
+    overflow: auto;
+}
+
+.menuItem {
+    position: relative;
+    margin: 0;
+    min-height: 24px;
+    padding: 4px 20px 4px 28px;
+    color: #fff;
+    font: normal 13px "Helvetica Neue", Helvetica, sans-serif;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.menuItem.highlight,
+.menuItem:hover {
+    background-color: var(--looks-secondary-dark, rgba(0, 0, 0, 0.2));
+}
+
+.menuItem.disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.menuItem.selected::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    background: url('scratch-blocks/media/sprites.png') no-repeat -48px -16px;
+}

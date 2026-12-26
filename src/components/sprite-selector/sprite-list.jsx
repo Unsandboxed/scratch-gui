@@ -24,11 +24,14 @@ const SpriteList = function (props) {
         onDeleteSprite,
         onDuplicateSprite,
         onExportSprite,
+        onRenameSprite,
         onSelectSprite,
         onAddSortable,
         onRemoveSortable,
         ordering,
         raised,
+        compact,
+        density,
         spritePropertiesCollapsed,
         selectedId,
         items
@@ -91,10 +94,14 @@ const SpriteList = function (props) {
                                 key={sprite.id}
                                 name={sprite.name}
                                 selected={sprite.id === selectedId}
+                                visible={sprite.visible}
+                                compact={compact}
+                                density={density}
                                 onClick={onSelectSprite}
                                 onDeleteButtonClick={onDeleteSprite}
                                 onDuplicateButtonClick={onDuplicateSprite}
                                 onExportButtonClick={onExportSprite}
+                                onRenameSprite={onRenameSprite}
                             />
                         </SortableAsset>
                     );
@@ -129,10 +136,13 @@ SpriteList.propTypes = {
     onDeleteSprite: PropTypes.func,
     onDuplicateSprite: PropTypes.func,
     onExportSprite: PropTypes.func,
+    onRenameSprite: PropTypes.func,
     onRemoveSortable: PropTypes.func,
     onSelectSprite: PropTypes.func,
     ordering: PropTypes.arrayOf(PropTypes.number),
     raised: PropTypes.bool,
+    compact: PropTypes.bool,
+    density: PropTypes.oneOf(['comfortable', 'compact', 'ultra']),
     spritePropertiesCollapsed: PropTypes.bool,
     selectedId: PropTypes.string
 };

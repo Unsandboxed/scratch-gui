@@ -9,7 +9,7 @@
 .clone-container {
   font-size: 0.625rem;
   font-weight: bold;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--theme-font-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
   white-space: nowrap;
 }
 

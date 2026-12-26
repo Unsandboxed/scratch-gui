@@ -168,10 +168,11 @@ const closeAlertWithId = function (alertId) {
  * @param {string} alertId - id string of the alert to show
  * @return {object} - an object to be passed to the reducer.
  */
-const showStandardAlert = function (alertId) {
+const showStandardAlert = function (alertId, data = null) {
     return {
         type: SHOW_ALERT,
-        alertId
+        alertId,
+        data
     };
 };
 

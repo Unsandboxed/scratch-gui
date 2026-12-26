@@ -91,6 +91,7 @@ class SpriteInfo extends React.Component {
     }
     shouldComponentUpdate (nextProps, nextState) {
         return (
+            this.props.isModern !== nextProps.isModern ||
             this.props.rotationStyle !== nextProps.rotationStyle ||
             this.props.disabled !== nextProps.disabled ||
             this.props.isCollapsed !== nextProps.isCollapsed ||
@@ -148,11 +149,13 @@ class SpriteInfo extends React.Component {
             messages.expandSpritePropertiesAction :
             messages.collapseSpritePropertiesAction
         );
+        const showSizeControl = stageSize === STAGE_DISPLAY_SIZES.full;
+        const showDirectionControl = stageSize !== STAGE_DISPLAY_SIZES.small;
         const collapsedSpriteLabel = this.props.disabled ?
             this.props.intl.formatMessage(messages.spriteLabel) :
             this.props.name;
 
-        const spriteNameInput = (
+        const spriteNameInput = this.props.isModern ? null : (
             <BufferedInput
                 className={classNames(
                     styles.spriteInput,
@@ -170,6 +173,7 @@ class SpriteInfo extends React.Component {
         );
 
         const normalizedTags = normalizeTags(this.props.tags);
+        const hasTags = normalizedTags.length > 0;
         const tagsLabel = this.props.intl.formatMessage(messages.tagsLabel);
         const tagsInput = (
             <Label
@@ -266,6 +270,40 @@ class SpriteInfo extends React.Component {
             </div>
         );
 
+        const sizeControl = (
+            <div className={classNames(styles.group, styles.largerInput)}>
+                <Label
+                    secondary
+                    above={labelAbove}
+                    text={sizeLabel}
+                >
+                    <BufferedInput
+                        small
+                        disabled={this.props.disabled}
+                        label={sizeLabel}
+                        tabIndex="0"
+                        type="number"
+                        value={this.props.disabled ? '' : Math.round(this.props.size)}
+                        onSubmit={this.props.onChangeSize}
+                    />
+                </Label>
+            </div>
+        );
+
+        const directionControl = (
+            <div className={classNames(styles.group, styles.largerInput)}>
+                <DirectionPicker
+                    direction={Math.round(this.props.direction)}
+                    disabled={this.props.disabled}
+                    labelAbove={labelAbove}
+                    rotationStyle={this.props.rotationStyle}
+                    onChangeDirection={this.props.onChangeDirection}
+                    onChangeRotationStyle={this.props.onChangeRotationStyle}
+                    removeRotationStyle={false}
+                />
+            </div>
+        );
+
         const collapseControl = (
             <div className={styles.collapseControlRow}>
                 {isCollapsed ? (
@@ -291,31 +329,46 @@ class SpriteInfo extends React.Component {
         if (stageSize === STAGE_DISPLAY_SIZES.small) {
             return (
                 <Box className={classNames(styles.spriteInfo, {
-                    [styles.spriteInfoCollapsed]: isCollapsed
+                    [styles.spriteInfoCollapsed]: isCollapsed,
+                    [styles.noTags]: !hasTags,
+                    [styles.stageOnLeft]: this.props.stageOnLeft
                 })}
                     onClick={isCollapsed ? this.props.onToggleCollapsed : null}
                 >
                     {isCollapsed ? null : (
                         <div>
-                            <div className={classNames(styles.row, styles.rowPrimary)}>
-                                <div className={styles.group}>
-                                    {spriteNameInput}
+                            {spriteNameInput ? (
+                                <div className={classNames(styles.row, styles.rowPrimary)}>
+                                    <div className={styles.group}>
+                                        {spriteNameInput}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className={classNames(styles.row, styles.rowSecondary)}>
-                                {xPosition}
-                                {yPosition}
-                            </div>
+                            ) : null}
+                            {this.props.isModern ? (
+                                <div className={classNames(styles.row, styles.rowSecondary, styles.rowMetrics)}>
+                                    {showSizeControl ? sizeControl : null}
+                                    {showDirectionControl ? directionControl : null}
+                                    {xPosition}
+                                    {yPosition}
+                                </div>
+                            ) : (
+                                <div className={classNames(styles.row, styles.rowSecondary)}>
+                                    {xPosition}
+                                    {yPosition}
+                                </div>
+                            )}
                             <div className={classNames(styles.row, styles.rowSecondary)}>
                                 <div className={styles.group}>
                                     {tagsInput}
                                 </div>
                             </div>
-                            <div className={classNames(styles.row, styles.rowTagsChips)}>
-                                <div className={styles.group}>
-                                    {tagsChips}
+                            {hasTags ? (
+                                <div className={classNames(styles.row, styles.rowTagsChips)}>
+                                    <div className={styles.group}>
+                                        {tagsChips}
+                                    </div>
                                 </div>
-                            </div>
+                            ) : null}
                         </div>
                     )}
                     {collapseControl}
@@ -325,78 +378,69 @@ class SpriteInfo extends React.Component {
 
         return (
             <Box className={classNames(styles.spriteInfo, {
-                [styles.spriteInfoCollapsed]: isCollapsed
+                [styles.spriteInfoCollapsed]: isCollapsed,
+                [styles.noTags]: !hasTags,
+                [styles.stageOnLeft]: this.props.stageOnLeft
             })}
                 onClick={isCollapsed ? this.props.onToggleCollapsed : null}
             >
                 {isCollapsed ? null : (
                     <div>
-                        <div className={classNames(styles.row, styles.rowPrimary)}>
-                            <div className={styles.group}>
-                                {spriteNameInput}
+                        {this.props.isModern ? (
+                            <div className={classNames(styles.row, styles.rowPrimary, styles.rowMetrics)}>
+                                {showSizeControl ? sizeControl : null}
+                                {showDirectionControl ? directionControl : null}
+                                {xPosition}
+                                {yPosition}
                             </div>
-                            {xPosition}
-                            {yPosition}
-                        </div>
-                        <div className={classNames(styles.row, styles.rowSecondary)}>
-                            <div className={labelAbove ? styles.column : styles.group}>
-                                <ToggleButtons
-                                    buttons={[
-                                        {
-                                            handleClick: this.props.onClickVisible,
-                                            icon: showIcon,
-                                            isSelected: this.props.visible && !this.props.disabled,
-                                            title: this.props.intl.formatMessage(messages.showSpriteAction)
-                                        },
-                                        {
-                                            handleClick: this.props.onClickNotVisible,
-                                            icon: hideIcon,
-                                            isSelected: !this.props.visible && !this.props.disabled,
-                                            title: this.props.intl.formatMessage(messages.hideSpriteAction)
-                                        }
-                                    ]}
-                                    disabled={this.props.disabled}
-                                />
-                            </div>
-                            <div className={classNames(styles.group, styles.largerInput)}>
-                                <Label
-                                    secondary
-                                    above={labelAbove}
-                                    text={sizeLabel}
-                                >
-                                    <BufferedInput
-                                        small
-                                        disabled={this.props.disabled}
-                                        label={sizeLabel}
-                                        tabIndex="0"
-                                        type="number"
-                                        value={this.props.disabled ? '' : Math.round(this.props.size)}
-                                        onSubmit={this.props.onChangeSize}
-                                    />
-                                </Label>
-                            </div>
-                            <div className={classNames(styles.group, styles.largerInput)}>
-                                <DirectionPicker
-                                    direction={Math.round(this.props.direction)}
-                                    disabled={this.props.disabled}
-                                    labelAbove={labelAbove}
-                                    rotationStyle={this.props.rotationStyle}
-                                    onChangeDirection={this.props.onChangeDirection}
-                                    onChangeRotationStyle={this.props.onChangeRotationStyle}
-                                    removeRotationStyle={false}
-                                />
-                            </div>
-                        </div>
+                        ) : (
+                            <>
+                                <div className={classNames(styles.row, styles.rowPrimary)}>
+                                    {spriteNameInput ? (
+                                        <div className={styles.group}>
+                                            {spriteNameInput}
+                                        </div>
+                                    ) : null}
+                                    {xPosition}
+                                    {yPosition}
+                                </div>
+                                <div className={classNames(styles.row, styles.rowSecondary)}>
+                                    <div className={classNames(labelAbove ? styles.column : styles.group, styles.visibilityToggleGroup)}>
+                                        <ToggleButtons
+                                            buttons={[
+                                                {
+                                                    handleClick: this.props.onClickVisible,
+                                                    icon: showIcon,
+                                                    isSelected: this.props.visible && !this.props.disabled,
+                                                    title: this.props.intl.formatMessage(messages.showSpriteAction)
+                                                },
+                                                {
+                                                    handleClick: this.props.onClickNotVisible,
+                                                    icon: hideIcon,
+                                                    isSelected: !this.props.visible && !this.props.disabled,
+                                                    title: this.props.intl.formatMessage(messages.hideSpriteAction)
+                                                }
+                                            ]}
+                                            disabled={this.props.disabled}
+                                        />
+                                    </div>
+                                    {showSizeControl ? sizeControl : null}
+                                    {showDirectionControl ? directionControl : null}
+                                </div>
+                            </>
+                        )}
                         <div className={classNames(styles.row, styles.rowTertiary)}>
                             <div className={classNames(styles.group, styles.tagsGroup)}>
                                 {tagsInput}
                             </div>
                         </div>
-                        <div className={classNames(styles.row, styles.rowTagsChips)}>
-                            <div className={classNames(styles.group, styles.tagsGroup)}>
-                                {tagsChips}
+                        {hasTags ? (
+                            <div className={classNames(styles.row, styles.rowTagsChips)}>
+                                <div className={classNames(styles.group, styles.tagsGroup)}>
+                                    {tagsChips}
+                                </div>
                             </div>
-                        </div>
+                        ) : null}
                     </div>
                 )}
                 {collapseControl}
@@ -422,6 +466,7 @@ SpriteInfo.propTypes = {
     onClickNotVisible: PropTypes.func,
     onClickVisible: PropTypes.func,
     onToggleCollapsed: PropTypes.func,
+    isModern: PropTypes.bool,
     rotationStyle: PropTypes.string,
     removeRotationStyle: PropTypes.bool,
     size: PropTypes.oneOfType([
@@ -443,7 +488,8 @@ SpriteInfo.propTypes = {
     y: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.number
-    ])
+    ]),
+    stageOnLeft: PropTypes.bool,
 };
 
 export default injectIntl(SpriteInfo);

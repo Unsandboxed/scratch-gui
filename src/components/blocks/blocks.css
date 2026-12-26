@@ -27,6 +27,10 @@
     border: 1px solid $ui-black-transparent;
     border-top-right-radius: $space;
     border-bottom-right-radius: $space;
+    background-color: var(--theme-workspace-surface-color, var(--ui-primary));
+    background-image: var(--theme-workspace-background-image);
+    background-size: var(--theme-workspace-background-size);
+    box-shadow: var(--theme-workspace-inset-shadow);
 }
 
 [dir="rtl"] .blocks :global(.injectionDiv) {
@@ -36,8 +40,21 @@
     border-bottom-left-radius: $space;
 }
 
+[dir="ltr"] :global([class*="gui_flex-wrapper-reversed_"]) .blocks :global(.injectionDiv) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: $space;
+}
+
+[dir="rtl"] :global([class*="gui_flex-wrapper-reversed_"]) .blocks :global(.injectionDiv) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: $space;
+}
+
 .blocks :global(.blocklyMainBackground) {
     stroke: none;
+    opacity: var(--theme-workspace-dot-opacity);
 }
 
 .blocks :global(.blocklyToolboxDiv) {
@@ -90,12 +107,16 @@
 }
 
 /*
-    Shrink category font to fit "My Blocks" for now.
-    Probably will need different solutions for language support later, so
-    make the change here instead of in scratch-blocks.
+    Shrink category font for classic mode to fit long labels like "My Blocks".
+    Modern mode font size is controlled in scratch-blocks css.js.
 */
-.blocks :global(.scratchCategoryMenuItemLabel) {
+.blocks :global(.scratchCategoryMenu:not(.scratchCategoryMenuVariant-modern-list) .scratchCategoryMenuItemLabel) {
     font-size: 0.65rem;
+}
+
+.blocks :global(.scratchCategoryMenuItemLabel) {
+    font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
+    font-weight: 500;
 }
 
 .blocks :global(.blocklyMinimalBody) {

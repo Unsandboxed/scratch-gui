@@ -3,17 +3,22 @@ import { isPaused, setPaused, onPauseChanged, setup } from "../debugger/module.j
 export default async function ({ addon, console, msg }) {
   setup(addon);
 
+  const button = document.createElement("button");
+  button.className = "pause-btn";
+  button.type = "button";
+  button.title = msg("pause");
+
   const img = document.createElement("img");
-  img.className = "pause-btn";
+  img.className = "pause-btn-icon";
   img.draggable = false;
-  img.title = msg("pause");
 
   const setSrc = () => {
     img.src = addon.self.getResource((isPaused() ? "/play.svg" : "/pause.svg")) /* rewritten by pull.js */;
-    img.title = isPaused() ? msg("play") : msg("pause");
+    button.title = isPaused() ? msg("play") : msg("pause");
   };
-  img.addEventListener("click", () => setPaused(!isPaused()));
-  addon.tab.displayNoneWhileDisabled(img);
+  button.addEventListener("click", () => setPaused(!isPaused()));
+  button.appendChild(img);
+  addon.tab.displayNoneWhileDisabled(button);
   addon.self.addEventListener("disabled", () => setPaused(false));
   setSrc();
   onPauseChanged(setSrc);
@@ -39,6 +44,6 @@ export default async function ({ addon, console, msg }) {
       markAsSeen: true,
       reduxEvents: ["scratch-gui/mode/SET_PLAYER", "fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
     });
-    addon.tab.appendToSharedSpace({ space: "afterGreenFlag", element: img, order: 0 });
+    addon.tab.appendToSharedSpace({ space: "afterGreenFlag", element: button, order: 0 });
   }
 }

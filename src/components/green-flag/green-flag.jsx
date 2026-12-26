@@ -16,7 +16,8 @@ const GreenFlagComponent = function (props) {
         ...componentProps
     } = props;
     return (
-        <img
+        <button
+            type="button"
             className={classNames(
                 className,
                 styles.greenFlag,
@@ -24,16 +25,21 @@ const GreenFlagComponent = function (props) {
                     [styles.isActive]: active
                 }
             )}
-            draggable={false}
-            src={turboMode ? orangeFlagIcon : greenFlagIcon}
             title={title}
             onClick={onClick}
             // tw: also fire click when opening context menu (right click on all systems and alt+click on chromebooks)
             onContextMenu={onClick}
             {...componentProps}
-        />
+        >
+            <img
+                className={styles.greenFlagIcon}
+                draggable={false}
+                src={turboMode ? orangeFlagIcon : greenFlagIcon}
+            />
+        </button>
     );
 };
+
 GreenFlagComponent.propTypes = {
     active: PropTypes.bool,
     className: PropTypes.string,
@@ -41,9 +47,11 @@ GreenFlagComponent.propTypes = {
     title: PropTypes.string,
     turboMode: PropTypes.bool.isRequired
 };
+
 GreenFlagComponent.defaultProps = {
     active: false,
     title: 'Go',
     turboMode: false
 };
+
 export default GreenFlagComponent;

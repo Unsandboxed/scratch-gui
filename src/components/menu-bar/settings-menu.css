@@ -2,6 +2,7 @@
 
 .icon {
     width: 1.5rem;
+    filter: var(--theme-menu-icon-filter, none);
 }
 
 .theme-label {
@@ -41,6 +42,7 @@
 
 .expand-caret {
     transform: rotate(-90deg);
+    filter: var(--theme-menu-icon-filter, none);
 }
 
 [dir="rtl"] .expand-caret {

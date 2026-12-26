@@ -44,6 +44,12 @@ import AddonHooks from '../addons/hooks.js';
 import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import {findTopBlock} from '../lib/backpack/code-payload.js';
 import {gentlyRequestPersistentStorage} from '../lib/tw-persistent-storage.js';
+import {
+    motionIsReduced,
+    readLastToolboxCategorySetting,
+    readRememberToolboxCategorySetting,
+    writeLastToolboxCategorySetting
+} from '../lib/tw-ui-preferences';
 
 // TW: Strings we add to scratch-blocks are localized here
 const messages = defineMessages({
@@ -82,10 +88,29 @@ const DroppableBlocks = DropAreaHOC([
     DragConstants.BACKPACK_CODE
 ])(BlocksComponent);
 
+const BLOCKLY_FEATURE_FLAGS_STORAGE_KEY = 'tw:blocklyFeatureFlags';
+
+const readPersistedBlocklyFeatureFlags = () => {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    try {
+        const raw = window.localStorage.getItem(BLOCKLY_FEATURE_FLAGS_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) {
+        return null;
+    }
+};
+
 class Blocks extends React.Component {
     constructor (props) {
         super(props);
         this.ScratchBlocks = VMScratchBlocks(props.vm, false);
+
+        const persistedFeatureFlags = readPersistedBlocklyFeatureFlags();
+        this.ScratchBlocks.FeatureFlags = Object.assign(this.ScratchBlocks.FeatureFlags || {}, persistedFeatureFlags, {
+            enableModernFlyoutVisibilityAnimation: !motionIsReduced()
+        });
 
         window.ScratchBlocks = this.ScratchBlocks;
         AddonHooks.blockly = this.ScratchBlocks;
@@ -170,6 +195,13 @@ class Blocks extends React.Component {
         );
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
         AddonHooks.blocklyWorkspace = this.workspace;
+
+        if (readRememberToolboxCategorySetting()) {
+            const rememberedCategory = readLastToolboxCategorySetting();
+            if (rememberedCategory && this.workspace.toolbox_ && this.workspace.toolbox_.setSelectedCategoryById) {
+                this.workspace.toolbox_.setSelectedCategoryById(rememberedCategory);
+            }
+        }
 
         // Register buttons under new callback keys for creating variables,
         // lists, and procedures from extensions.
@@ -408,6 +440,11 @@ class Blocks extends React.Component {
 
         const categoryId = this.workspace.toolbox_.getSelectedCategoryId();
         const offset = this.workspace.toolbox_.getCategoryScrollOffset();
+
+        if (readRememberToolboxCategorySetting() && categoryId) {
+            writeLastToolboxCategorySetting(categoryId);
+        }
+
         this.workspace.updateToolbox(this.props.toolboxXML);
         this._renderedToolboxXML = this.props.toolboxXML;
 
@@ -614,9 +651,22 @@ class Blocks extends React.Component {
 
         if (this.props.vm.editingTarget && this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]) {
             const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
+            const zoomOptions = this.workspace && this.workspace.options && this.workspace.options.zoomOptions;
+            let restoredScale = Number(scale);
+            if (!Number.isFinite(restoredScale)) {
+                restoredScale = BLOCKS_DEFAULT_SCALE;
+            }
+            if (zoomOptions) {
+                if (Number.isFinite(zoomOptions.minScale)) {
+                    restoredScale = Math.max(restoredScale, zoomOptions.minScale);
+                }
+                if (Number.isFinite(zoomOptions.maxScale)) {
+                    restoredScale = Math.min(restoredScale, zoomOptions.maxScale);
+                }
+            }
             this.workspace.scrollX = scrollX;
             this.workspace.scrollY = scrollY;
-            this.workspace.scale = scale;
+            this.workspace.setScale(restoredScale);
             this.workspace.resize();
         }
 

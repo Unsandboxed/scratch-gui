@@ -69,9 +69,9 @@ const SettingsMenu = ({
                         <MenuSection>
                             <MenuItem onClick={onClickAddonSettings}>
                                 <FormattedMessage
-                                    defaultMessage="Addons"
-                                    description="Menu bar item for advanced settings"
-                                    id="tw.menuBar.moreSettings"
+                                    defaultMessage="Unsandboxed Settings"
+                                    description="Menu bar item for Unsandboxed settings modal"
+                                    id="tw.menuBar.unsandboxedSettings"
                                 />
                             </MenuItem>
                         </MenuSection>

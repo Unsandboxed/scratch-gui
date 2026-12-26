@@ -21,13 +21,13 @@ can set a width for example or what it should do in a flex box (eg. grow).
 }
 
 .title-field {
-    color: $menu-bar-foreground;
+    color: var(--theme-menu-bar-foreground, $menu-bar-foreground);
     font-weight: bold;
     font-size: .8rem;
 }
 
 .title-field::placeholder {
-    color: $menu-bar-foreground;
+    color: var(--theme-menu-bar-foreground, $menu-bar-foreground);
     opacity: 0.8;
     font-weight: normal;
     font-size: .8rem;

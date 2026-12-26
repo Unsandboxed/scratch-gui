@@ -29,7 +29,15 @@ import EditMenu from './edit-menu.jsx';
 import TWSaveStatus from './tw-save-status.jsx';
 import TWNews from './tw-news.jsx';
 
-import {openTipsLibrary, openSettingsModal, openRestorePointModal} from '../../reducers/modals';
+import {
+    openTipsLibrary,
+    openSettingsModal,
+    openRestorePointModal,
+    SETTINGS_MODAL_CATEGORY_ADDONS,
+    SETTINGS_MODAL_CATEGORY_APPEARANCE,
+    SETTINGS_MODAL_CATEGORY_BLOCKS,
+    SETTINGS_MODAL_CATEGORY_PROJECT
+} from '../../reducers/modals';
 import {setPlayer} from '../../reducers/mode';
 import {
     isTimeTravel220022BC,
@@ -96,6 +104,13 @@ import sharedMessages from '../../lib/shared-messages';
 import SeeInsideButton from './tw-see-inside.jsx';
 import {notScratchDesktop} from '../../lib/isScratchDesktop.js';
 import {APP_NAME} from '../../lib/brand.js';
+import {
+    findMatchingShortcutAction,
+    isEditableShortcutTarget,
+    readEditorShortcutsSettings,
+    runEditorShortcutAction,
+    shouldSuppressNativeBlocklyShortcut
+} from '../../lib/editor-shortcuts';
 
 const twMessages = defineMessages({
     compileError: {
@@ -212,10 +227,10 @@ class MenuBar extends React.Component {
         ]);
     }
     componentDidMount () {
-        document.addEventListener('keydown', this.handleKeyPress);
+        document.addEventListener('keydown', this.handleKeyPress, true);
     }
     componentWillUnmount () {
-        document.removeEventListener('keydown', this.handleKeyPress);
+        document.removeEventListener('keydown', this.handleKeyPress, true);
     }
     handleClickNew () {
         // if the project is dirty, and user owns the project, we will autosave.
@@ -318,6 +333,28 @@ class MenuBar extends React.Component {
         };
     }
     handleKeyPress (event) {
+        if (!isEditableShortcutTarget(event.target)) {
+            const matchedAction = findMatchingShortcutAction(event, this.props.editorShortcuts, {
+                projectRunning: this.props.isProjectRunning
+            });
+            if (runEditorShortcutAction(matchedAction, {
+                openProjectSettings: this.props.onClickProjectSettingsShortcut,
+                openAppearanceSettings: this.props.onClickAppearanceSettings,
+                openWorkspaceSettings: this.props.onClickWorkspaceSettingsShortcut,
+                openAddonsSettings: this.props.onClickAddonsSettingsShortcut
+            })) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+
+            if (shouldSuppressNativeBlocklyShortcut(event, this.props.editorShortcuts)) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+        }
+
         const modifier = bowser.mac ? event.metaKey : event.ctrlKey;
         if (modifier) {
             if (event.key.toLowerCase() === 's') {
@@ -533,11 +570,8 @@ class MenuBar extends React.Component {
                                 this.props.onClickDesktopSettings &&
                                 this.handleClickDesktopSettings
                             }
-                            onOpenCustomSettings={
-                                this.props.onClickAddonSettings &&
-                                this.props.onClickAddonSettings.bind(null, 'editor-theme3')
-                            }
-                            onClickAddonSettings={this.props.onClickAddonSettings}
+                            onOpenCustomSettings={this.props.onClickAppearanceSettings}
+                            onClickAddonSettings={this.props.onClickAppearanceSettings}
                             onRequestClose={this.props.onRequestCloseSettings}
                             onRequestOpen={this.props.onClickSettings}
                             settingsMenuOpen={this.props.settingsMenuOpen}
@@ -949,6 +983,7 @@ MenuBar.propTypes = {
     isRtl: PropTypes.bool,
     isShared: PropTypes.bool,
     isShowingProject: PropTypes.bool,
+    isProjectRunning: PropTypes.bool,
     isTotallyNormal: PropTypes.bool,
     isUpdating: PropTypes.bool,
     locale: PropTypes.string.isRequired,
@@ -970,6 +1005,8 @@ MenuBar.propTypes = {
     ]),
     onClickAccount: PropTypes.func,
     onClickAddonSettings: PropTypes.func,
+    onClickAddonsSettingsShortcut: PropTypes.func,
+    onClickAppearanceSettings: PropTypes.func,
     onClickDesktopSettings: PropTypes.func,
     onClickPackager: PropTypes.func,
     onClickRestorePoints: PropTypes.func,
@@ -984,6 +1021,8 @@ MenuBar.propTypes = {
     onClickSaveAsCopy: PropTypes.func,
     onClickSettings: PropTypes.func,
     onClickSettingsModal: PropTypes.func,
+    onClickProjectSettingsShortcut: PropTypes.func,
+    onClickWorkspaceSettingsShortcut: PropTypes.func,
     onLogOut: PropTypes.func,
     onOpenRegistration: PropTypes.func,
     onOpenTipLibrary: PropTypes.func,
@@ -1003,6 +1042,7 @@ MenuBar.propTypes = {
     onToggleLoginOpen: PropTypes.func,
     projectId: PropTypes.string,
     projectTitle: PropTypes.string,
+    editorShortcuts: PropTypes.object,
     renderLogin: PropTypes.func,
     sessionExists: PropTypes.bool,
     settingsMenuOpen: PropTypes.bool,
@@ -1035,10 +1075,12 @@ const mapStateToProps = (state, ownProps) => {
         isRtl: state.locales.isRtl,
         isUpdating: getIsUpdating(loadingState),
         isShowingProject: getIsShowingProject(loadingState),
+        isProjectRunning: state.scratchGui.vmStatus.running,
         locale: state.locales.locale,
         loginMenuOpen: loginMenuOpen(state),
         modeMenuOpen: modeMenuOpen(state),
         projectTitle: state.scratchGui.projectTitle,
+        editorShortcuts: readEditorShortcutsSettings(),
         sessionExists: state.session && typeof state.session.session !== 'undefined',
         settingsMenuOpen: settingsMenuOpen(state),
         editMenuOpen: editMenuOpen(state),
@@ -1076,7 +1118,23 @@ const mapDispatchToProps = dispatch => ({
     onClickSettings: () => dispatch(openSettingsMenu()),
     onClickSettingsModal: () => {
         dispatch(closeEditMenu());
-        dispatch(openSettingsModal());
+        dispatch(openSettingsModal(SETTINGS_MODAL_CATEGORY_PROJECT));
+    },
+    onClickAppearanceSettings: () => {
+        dispatch(closeSettingsMenu());
+        dispatch(openSettingsModal(SETTINGS_MODAL_CATEGORY_APPEARANCE));
+    },
+    onClickProjectSettingsShortcut: () => {
+        dispatch(closeSettingsMenu());
+        dispatch(openSettingsModal(SETTINGS_MODAL_CATEGORY_PROJECT));
+    },
+    onClickWorkspaceSettingsShortcut: () => {
+        dispatch(closeSettingsMenu());
+        dispatch(openSettingsModal(SETTINGS_MODAL_CATEGORY_BLOCKS));
+    },
+    onClickAddonsSettingsShortcut: () => {
+        dispatch(closeSettingsMenu());
+        dispatch(openSettingsModal(SETTINGS_MODAL_CATEGORY_ADDONS));
     },
     onRequestCloseSettings: () => dispatch(closeSettingsMenu()),
     onClickNew: needSave => {
