@@ -10,7 +10,7 @@ If you just want to play with the GUI then it's the same process as upstream scr
 
 Unsandboxed starts with a 640x360 stage at 60 FPS, with sprite fencing and
 miscellaneous Scratch limits off. For projects that need Scratch settings,
-configure them individually, for example `/?size=480x360&fps=30&onscreen&limits#1367127226`.
+configure them yourself.
 
 ## License
 
