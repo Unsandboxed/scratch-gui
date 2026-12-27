@@ -18,6 +18,7 @@ import {
     DEFAULT_STAGE_ON_LEFT,
     DEFAULT_UI_SCALE,
     applyGlobalUiPreferences,
+    jellyBlocksModeFromFlags,
     readForceAccentInDarkModeSetting,
     readModalBlurEnabledSetting,
     setFlyoutHoverOverflow,
@@ -58,6 +59,8 @@ const BLOCKLY_FEATURE_FLAG_DEFAULTS = {
     enableModernToolboxDeleteOverlay: true,
     enableCategoryScrollOffsetMemory: true,
     enableJoinedStackCorners: false,
+    prependExtender: false,
+    jellyBlocksMode: 'off',
     enableExtensionBlockIconURIs: true
 };
 
@@ -304,7 +307,9 @@ const readBlocklyFeatureFlagSettings = () => {
 
         if (!parsed || typeof parsed !== 'object') return result;
         for (const key of Object.keys(BLOCKLY_FEATURE_FLAG_DEFAULTS)) {
-            if (typeof parsed[key] === 'boolean') {
+            if (key === 'jellyBlocksMode') {
+                result[key] = jellyBlocksModeFromFlags(parsed);
+            } else if (typeof parsed[key] === 'boolean') {
                 result[key] = parsed[key];
             }
         }
@@ -341,6 +346,9 @@ const applyBlocklyFeatureFlags = settings => {
     Object.assign(scratchBlocks.FeatureFlags, settings);
 
     const workspace = scratchBlocks.mainWorkspace;
+    if (scratchBlocks.ExtenderMutation.PREPEND_EXTENDER !== settings.prependExtender) {
+        scratchBlocks.ExtenderMutation.setStartExtenderState(settings.prependExtender, workspace);
+    }
     const toolbox = workspace && workspace.getToolbox ? workspace.getToolbox() : null;
     if (toolbox && toolbox.refreshModernUiState_) toolbox.refreshModernUiState_();
     setFlyoutHoverOverflow(toolbox && toolbox.flyout_, settings.enableFlyoutHoverOverflow);
@@ -633,7 +641,7 @@ UsernameModal.propTypes = {
     flyoutPreviewSize: PropTypes.oneOf(FLYOUT_PREVIEW_SIZE_VALUES),
     confirmLargeStackDelete: PropTypes.bool,
     initialCategory: PropTypes.string,
-    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.bool),
+    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['off', 'subtle', 'violence'])])),
     onChangeTheme: PropTypes.func,
     onResetThemeModeToSystem: PropTypes.func,
     onSetSpriteSelectorDensity: PropTypes.func,

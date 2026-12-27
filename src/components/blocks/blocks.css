@@ -91,6 +91,22 @@
     box-sizing: content-box;
 }
 
+/* Blockly marks the dragged item, not the toolbox, as a delete target. */
+.blocks :global(.injectionDiv[data-toolbox-delete-overlay]:has(.blocklyDraggingDelete) > .blocklyToolboxDeleteOverlay) {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.blocks :global(.blocklyToolboxDeleteOverlay) {
+    /* Blockly measures its bounds in viewport pixels, after the editor zoom. */
+    zoom: calc(1 / var(--tw-editor-ui-scale, 1));
+}
+
+.blocks :global([data-restoring-category] .scratchCategoryMenuVariant-modern-list .scratchCategoryItemBubble) {
+    transition: none;
+}
+
 [dir="rtl"] .blocks :global(.blocklyFlyout) {
     border-right: none;
     border-left: 1px solid $ui-black-transparent;

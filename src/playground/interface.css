@@ -1,4 +1,5 @@
 @import "../css/colors.css";
+@import "../css/z-index.css";
 
 /* Base styles used by Scratch https://github.com/LLK/scratch-www/blob/develop/src/main.scss */
 h1,
@@ -56,6 +57,8 @@ a {
     margin: auto;
 }
 .menu {
+    position: relative;
+    z-index: $z-index-menu-bar;
     margin-bottom: 8px;
 }
 .section {

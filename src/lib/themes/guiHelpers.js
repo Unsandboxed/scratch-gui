@@ -201,6 +201,8 @@ const STYLE_EFFECT_KEYS = [
     'stage-control-group-border',
     'stage-control-group-backdrop-filter',
     'stage-button-shadow',
+    'stage-size-icon-filter',
+    'stage-size-selected-icon-filter',
     'workspace-background-image',
     'workspace-background-size',
     'workspace-inset-shadow',
@@ -238,6 +240,7 @@ const evaluateCSS = css => {
  */
 const applyGuiColors = theme => {
     const doc = document.documentElement;
+    doc.dataset.themeStyle = theme.style;
 
     const defaultGuiColors = Theme.light.getGuiColors();
     for (const [name, value] of Object.entries(defaultGuiColors)) {

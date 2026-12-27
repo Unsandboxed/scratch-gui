@@ -56,6 +56,14 @@
     display: flex;
 }
 
+.stage-size-toggle-group [aria-pressed='false'] > .stage-button-icon {
+    filter: var(--theme-stage-size-icon-filter, $filter-icon-gray);
+}
+
+.stage-size-toggle-group [aria-pressed='true'] > .stage-button-icon {
+    filter: var(--theme-stage-size-selected-icon-filter, none);
+}
+
 .stage-size-row > *, .unselect-wrapper {
     /* Use a white background so semi-transparent selection states look correct */
     background-color: var(--theme-control-idle-background, $ui-white);

@@ -26,6 +26,8 @@ const blockColors = {
 
 const effects = {
     light: {
+        'stage-size-icon-filter': 'brightness(0) invert(34%)',
+        'stage-size-selected-icon-filter': 'brightness(0.48)',
         // eslint-disable-next-line max-len
         'menu-surface-image': 'linear-gradient(180deg, rgba(91, 206, 250, 0.16) 0%, rgba(245, 169, 184, 0.14) 52%, rgba(255, 255, 255, 0) 100%)',
         // eslint-disable-next-line max-len

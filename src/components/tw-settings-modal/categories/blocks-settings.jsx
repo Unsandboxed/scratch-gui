@@ -20,15 +20,15 @@ const messages = defineMessages({
         description: 'Workspace settings section heading for toolbox options',
         id: 'tw.settingsModal.toolboxHeading'
     },
-    blocksHeading: {
-        defaultMessage: 'Blocks',
-        description: 'Workspace settings section heading for blocks options',
-        id: 'tw.settingsModal.blocksHeading'
+    draggingHeading: {
+        defaultMessage: 'Dragging & Snapping',
+        description: 'Workspace settings for moving and dropping blocks',
+        id: 'tw.settingsModal.draggingHeading'
     },
-    miscellaneousHeading: {
-        defaultMessage: 'Miscellaneous',
-        description: 'Workspace settings section heading for miscellaneous options',
-        id: 'tw.settingsModal.miscellaneousHeading'
+    blockAppearanceHeading: {
+        defaultMessage: 'Block Appearance',
+        description: 'Workspace settings for the appearance of blocks',
+        id: 'tw.settingsModal.blockAppearanceHeading'
     },
     featureModernNavigationTweaks: {
         defaultMessage: 'Enhanced Toolbox Navigation',
@@ -74,6 +74,41 @@ const messages = defineMessages({
         defaultMessage: 'Joined Stack Corners',
         description: 'Blocks setting label',
         id: 'tw.settingsModal.featureJoinedStackCorners'
+    },
+    prependExtender: {
+        defaultMessage: 'Show Extend Arrows at the Front',
+        description: 'Blocks setting for the placement of extend arrows',
+        id: 'tw.settingsModal.prependExtender'
+    },
+    jellyBlocks: {
+        defaultMessage: 'Jelly Blocks',
+        description: 'Workspace setting for a wobble effect when dragging blocks',
+        id: 'tw.settingsModal.jellyBlocks'
+    },
+    jellyBlocksHelp: {
+        defaultMessage: 'Grab a block and the rest of the stack trails behind, then springs back when you stop or let go. Reduced motion turns this effect off.',
+        description: 'Help text for jelly blocks',
+        id: 'tw.settingsModal.jellyBlocksHelp'
+    },
+    jellyOff: {
+        defaultMessage: 'Off',
+        description: 'Disable jelly block motion',
+        id: 'tw.settingsModal.jellyOff'
+    },
+    jellySubtle: {
+        defaultMessage: 'Subtle',
+        description: 'Gentle jelly block motion',
+        id: 'tw.settingsModal.jellySubtle'
+    },
+    jellyViolence: {
+        defaultMessage: 'VIOLENCE!!!',
+        description: 'Playful name for the strongest jelly block motion',
+        id: 'tw.settingsModal.jellyViolence'
+    },
+    prependExtenderHelp: {
+        defaultMessage: 'Moves the arrows before the inputs on extendable blocks. Branch controls stay in place.',
+        description: 'Help text for extend button placement',
+        id: 'tw.settingsModal.prependExtenderHelp'
     },
     featureJoinedStackCornersHelp: {
         defaultMessage: 'Uses connected stack corner styling for a more unified block stack appearance.',
@@ -364,34 +399,28 @@ const BlocksSettings = props => {
                 );
             })}
 
-            <Header>{props.intl.formatMessage(messages.blocksHeading)}</Header>
-
-            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.snapStrength), 'snap strength connect radius block') && (
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.categoryClickBehavior), 'category click toolbox collapse keep open') && (
                 <Setting
-                    active={props.snapStrength !== 'normal'}
-                    help={props.intl.formatMessage(messages.snapStrengthHelp)}
+                    active={Boolean(props.blocklyFeatureFlags.enableModernCategoryDeselect)}
+                    help={props.intl.formatMessage(messages.categoryClickBehaviorHelp)}
                     inlineSecondary
-                    primary={props.intl.formatMessage(messages.snapStrength)}
+                    primary={props.intl.formatMessage(messages.categoryClickBehavior)}
                     secondary={(
                         <FancyDropdown
                             className={styles.selectControl}
-                            value={props.snapStrength}
+                            value={props.blocklyFeatureFlags.enableModernCategoryDeselect ? 'collapse' : 'keep-open'}
                             options={[
                                 {
-                                    value: 'soft',
-                                    label: props.intl.formatMessage(messages.snapStrengthSoft)
+                                    value: 'keep-open',
+                                    label: props.intl.formatMessage(messages.categoryClickKeepOpen)
                                 },
                                 {
-                                    value: 'normal',
-                                    label: props.intl.formatMessage(messages.snapStrengthNormal)
-                                },
-                                {
-                                    value: 'strong',
-                                    label: props.intl.formatMessage(messages.snapStrengthStrong)
+                                    value: 'collapse',
+                                    label: props.intl.formatMessage(messages.categoryClickCollapse)
                                 }
                             ]}
-                            onChange={e => props.onSetSnapStrength(e.target.value)}
-                            ariaLabel={props.intl.formatMessage(messages.snapStrength)}
+                            onChange={e => props.onSetBlocklyFeatureFlag('enableModernCategoryDeselect', e.target.value === 'collapse')}
+                            ariaLabel={props.intl.formatMessage(messages.categoryClickBehavior)}
                         />
                     )}
                 />
@@ -424,6 +453,106 @@ const BlocksSettings = props => {
                             onChange={e => props.onSetFlyoutPreviewSize(e.target.value)}
                             ariaLabel={props.intl.formatMessage(messages.toolboxPreviewSize)}
                         />
+                    )}
+                />
+            )}
+
+            <Header>{props.intl.formatMessage(messages.draggingHeading)}</Header>
+
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.snapStrength), 'snap strength connect radius block') && (
+                <Setting
+                    active={props.snapStrength !== 'normal'}
+                    help={props.intl.formatMessage(messages.snapStrengthHelp)}
+                    inlineSecondary
+                    primary={props.intl.formatMessage(messages.snapStrength)}
+                    secondary={(
+                        <FancyDropdown
+                            className={styles.selectControl}
+                            value={props.snapStrength}
+                            options={[
+                                {value: 'soft', label: props.intl.formatMessage(messages.snapStrengthSoft)},
+                                {value: 'normal', label: props.intl.formatMessage(messages.snapStrengthNormal)},
+                                {value: 'strong', label: props.intl.formatMessage(messages.snapStrengthStrong)}
+                            ]}
+                            onChange={e => props.onSetSnapStrength(e.target.value)}
+                            ariaLabel={props.intl.formatMessage(messages.snapStrength)}
+                        />
+                    )}
+                />
+            )}
+
+            {includesQuery(
+                props.searchQuery,
+                props.intl.formatMessage(messages.jellyBlocks),
+                'wobble drag animation physics motion'
+            ) && (
+                <Setting
+                    active={props.blocklyFeatureFlags.jellyBlocksMode !== 'off'}
+                    help={props.intl.formatMessage(messages.jellyBlocksHelp)}
+                    inlineSecondary
+                    primary={props.intl.formatMessage(messages.jellyBlocks)}
+                    secondary={(
+                        <FancyDropdown
+                            className={styles.selectControl}
+                            value={props.blocklyFeatureFlags.jellyBlocksMode}
+                            options={[
+                                {value: 'off', label: props.intl.formatMessage(messages.jellyOff)},
+                                {value: 'subtle', label: props.intl.formatMessage(messages.jellySubtle)},
+                                {value: 'violence', label: props.intl.formatMessage(messages.jellyViolence)}
+                            ]}
+                            onChange={e => props.onSetBlocklyFeatureFlag('jellyBlocksMode', e.target.value)}
+                            ariaLabel={props.intl.formatMessage(messages.jellyBlocks)}
+                        />
+                    )}
+                />
+            )}
+
+            {includesQuery(
+                props.searchQuery,
+                props.intl.formatMessage(messages.confirmLargeStackDelete),
+                'confirm delete large stack blocks'
+            ) && (
+                <Setting
+                    active={props.confirmLargeStackDelete}
+                    help={props.intl.formatMessage(messages.confirmLargeStackDeleteHelp)}
+                    primary={(
+                        <label className={styles.label} htmlFor="settings-confirmLargeStackDelete">
+                            <span className={styles.checkboxLabel}>
+                                <FancyCheckbox
+                                    className={styles.checkbox}
+                                    id="settings-confirmLargeStackDelete"
+                                    checked={props.confirmLargeStackDelete}
+                                    onChange={e => props.onSetConfirmLargeStackDelete(e.target.checked)}
+                                />
+                                {props.intl.formatMessage(messages.confirmLargeStackDelete)}
+                            </span>
+                        </label>
+                    )}
+                />
+            )}
+
+            <Header>{props.intl.formatMessage(messages.blockAppearanceHeading)}</Header>
+
+            {includesQuery(
+                props.searchQuery,
+                props.intl.formatMessage(messages.prependExtender),
+                'extendable blocks extender arrows extend buttons input position'
+            ) && (
+                <Setting
+                    active={props.blocklyFeatureFlags.prependExtender}
+                    help={props.intl.formatMessage(messages.prependExtenderHelp)}
+                    primary={(
+                        <label className={styles.label} htmlFor="settings-prependExtender">
+                            <span className={styles.checkboxLabel}>
+                                <FancyCheckbox
+                                    className={styles.checkbox}
+                                    id="settings-prependExtender"
+                                    checked={props.blocklyFeatureFlags.prependExtender}
+                                    onChange={e => props.onSetBlocklyFeatureFlag('prependExtender', e.target.checked)}
+                                />
+                                {props.intl.formatMessage(messages.prependExtender)}
+                            </span>
+                        </label>
                     )}
                 />
             )}
@@ -476,74 +605,23 @@ const BlocksSettings = props => {
                 />
             )}
 
-            <Header>{props.intl.formatMessage(messages.miscellaneousHeading)}</Header>
-
-            {includesQuery(
-                props.searchQuery,
-                props.intl.formatMessage(messages.confirmLargeStackDelete),
-                'confirm delete large stack blocks'
-            ) && (
-                <Setting
-                    active={props.confirmLargeStackDelete}
-                    help={props.intl.formatMessage(messages.confirmLargeStackDeleteHelp)}
-                    primary={(
-                        <label className={styles.label} htmlFor="settings-confirmLargeStackDelete">
-                            <span className={styles.checkboxLabel}>
-                                <FancyCheckbox
-                                    className={styles.checkbox}
-                                    id="settings-confirmLargeStackDelete"
-                                    checked={props.confirmLargeStackDelete}
-                                    onChange={e => props.onSetConfirmLargeStackDelete(e.target.checked)}
-                                />
-                                {props.intl.formatMessage(messages.confirmLargeStackDelete)}
-                            </span>
-                        </label>
-                    )}
-                />
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.resetWorkspaceSettings)) && (
+                <div className={classNames(styles.setting, styles.workspaceReset)}>
+                    <button
+                        type="button"
+                        className={styles.button}
+                        onClick={props.onResetBlocksSettings}
+                    >
+                        {props.intl.formatMessage(messages.resetWorkspaceSettings)}
+                    </button>
+                </div>
             )}
-
-            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.categoryClickBehavior), 'category click toolbox collapse keep open') && (
-                <Setting
-                    active={Boolean(props.blocklyFeatureFlags.enableModernCategoryDeselect)}
-                    help={props.intl.formatMessage(messages.categoryClickBehaviorHelp)}
-                    inlineSecondary
-                    primary={props.intl.formatMessage(messages.categoryClickBehavior)}
-                    secondary={(
-                        <FancyDropdown
-                            className={styles.selectControl}
-                            value={props.blocklyFeatureFlags.enableModernCategoryDeselect ? 'collapse' : 'keep-open'}
-                            options={[
-                                {
-                                    value: 'keep-open',
-                                    label: props.intl.formatMessage(messages.categoryClickKeepOpen)
-                                },
-                                {
-                                    value: 'collapse',
-                                    label: props.intl.formatMessage(messages.categoryClickCollapse)
-                                }
-                            ]}
-                            onChange={e => props.onSetBlocklyFeatureFlag('enableModernCategoryDeselect', e.target.value === 'collapse')}
-                            ariaLabel={props.intl.formatMessage(messages.categoryClickBehavior)}
-                        />
-                    )}
-                />
-            )}
-
-            <div className={styles.setting}>
-                <button
-                    type="button"
-                    className={styles.button}
-                    onClick={props.onResetBlocksSettings}
-                >
-                    {props.intl.formatMessage(messages.resetWorkspaceSettings)}
-                </button>
-            </div>
         </React.Fragment>
     );
 };
 
 BlocksSettings.propTypes = {
-    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.bool).isRequired,
+    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['off', 'subtle', 'violence'])])).isRequired,
     confirmLargeStackDelete: PropTypes.bool.isRequired,
     flyoutPreviewSize: PropTypes.oneOf(['small', 'normal', 'large']).isRequired,
     intl: intlShape,

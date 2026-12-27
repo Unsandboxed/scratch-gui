@@ -448,15 +448,17 @@ const AppearanceSettings = props => {
                     )}
                 </React.Fragment>
             )}
-            <div className={styles.setting}>
-                <button
-                    type="button"
-                    className={styles.button}
-                    onClick={() => props.onResetAppearanceSettings(props.theme)}
-                >
-                    {props.intl.formatMessage(messages.resetAppearanceSettings)}
-                </button>
-            </div>
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.resetAppearanceSettings)) && (
+                <div className={styles.setting}>
+                    <button
+                        type="button"
+                        className={styles.button}
+                        onClick={() => props.onResetAppearanceSettings(props.theme)}
+                    >
+                        {props.intl.formatMessage(messages.resetAppearanceSettings)}
+                    </button>
+                </div>
+            )}
         </React.Fragment>
     );
 };

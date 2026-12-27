@@ -165,7 +165,7 @@ const SettingsModalComponent = props => {
 };
 
 SettingsModalComponent.propTypes = {
-    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.bool),
+    blocklyFeatureFlags: PropTypes.objectOf(PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['off', 'subtle', 'violence'])])),
     cloneLimit: PropTypes.number,
     confirmLargeStackDelete: PropTypes.bool,
     disableCompiler: PropTypes.bool,
