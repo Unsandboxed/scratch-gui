@@ -47,6 +47,7 @@ import {findTopBlock} from '../lib/backpack/code-payload.js';
 import {gentlyRequestPersistentStorage} from '../lib/tw-persistent-storage.js';
 import {
     motionIsReduced,
+    jellyBlocksModeFromFlags,
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,
     readRememberToolboxCategorySetting,
@@ -113,6 +114,7 @@ class Blocks extends React.Component {
         const persistedFeatureFlags = readPersistedBlocklyFeatureFlags();
         this.ScratchBlocks.ExtenderMutation.PREPEND_EXTENDER = persistedFeatureFlags?.prependExtender === true;
         this.ScratchBlocks.FeatureFlags = Object.assign(this.ScratchBlocks.FeatureFlags || {}, persistedFeatureFlags, {
+            jellyBlocksMode: jellyBlocksModeFromFlags(persistedFeatureFlags),
             enableModernFlyoutVisibilityAnimation: !motionIsReduced()
         });
 

@@ -51,6 +51,12 @@ const writeMotionPreferenceSetting = value => {
     window.localStorage.setItem(MOTION_STORAGE_KEY, value);
 };
 
+const jellyBlocksModeFromFlags = flags => {
+    const mode = flags?.jellyBlocksMode;
+    if (mode === 'subtle' || mode === 'violence' || mode === 'off') return mode;
+    return flags?.enableJellyBlocks === true ? 'violence' : 'off';
+};
+
 const motionIsReduced = () => {
     const motion = readMotionPreferenceSetting();
     return motion === 'reduced' || (motion === 'system' && typeof window !== 'undefined' &&
@@ -186,6 +192,7 @@ export {
     DEFAULT_UI_SCALE,
     applyGlobalUiPreferences,
     motionIsReduced,
+    jellyBlocksModeFromFlags,
     setFlyoutHoverOverflow,
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,

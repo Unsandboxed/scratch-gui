@@ -65,6 +65,12 @@
     min-height: 100%;
 }
 
+.category-pane > .header:has(+ .header),
+.category-pane > .header:has(+ .workspace-reset),
+.category-pane > .header:last-child {
+    display: none;
+}
+
 .addons-category-pane {
     flex: 1;
     min-height: 0;

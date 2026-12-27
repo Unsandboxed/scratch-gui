@@ -201,6 +201,8 @@ const STYLE_EFFECT_KEYS = [
     'stage-control-group-border',
     'stage-control-group-backdrop-filter',
     'stage-button-shadow',
+    'stage-size-icon-filter',
+    'stage-size-selected-icon-filter',
     'workspace-background-image',
     'workspace-background-size',
     'workspace-inset-shadow',
