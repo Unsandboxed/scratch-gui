@@ -525,8 +525,11 @@ const findMatchingShortcutAction = (event, settings, options = {}) => {
             continue;
         }
 
+        const categoryId = SHORTCUT_ACTION_CATEGORY[actionId];
+        if (options.blocksTabVisible === false && categoryId === SHORTCUT_CATEGORY_WORKSPACE) {
+            continue;
+        }
         if (projectRunning) {
-            const categoryId = SHORTCUT_ACTION_CATEGORY[actionId];
             const categoryConfig = categoryId ? categorySettings[categoryId] : null;
             if (categoryConfig && categoryConfig.disableWhileRunning) {
                 continue;

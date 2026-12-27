@@ -83,6 +83,7 @@ import {
     closeErrorsMenu
 } from '../../reducers/menus';
 import {setFileHandle} from '../../reducers/tw.js';
+import {BLOCKS_TAB_INDEX} from '../../reducers/editor-tab';
 
 import collectMetadata from '../../lib/collect-metadata';
 
@@ -335,7 +336,8 @@ class MenuBar extends React.Component {
     handleKeyPress (event) {
         if (!isEditableShortcutTarget(event.target)) {
             const matchedAction = findMatchingShortcutAction(event, this.props.editorShortcuts, {
-                projectRunning: this.props.isProjectRunning
+                projectRunning: this.props.isProjectRunning,
+                blocksTabVisible: this.props.blocksTabVisible
             });
             if (runEditorShortcutAction(matchedAction, {
                 openProjectSettings: this.props.onClickProjectSettingsShortcut,
@@ -348,7 +350,7 @@ class MenuBar extends React.Component {
                 return;
             }
 
-            if (shouldSuppressNativeBlocklyShortcut(event, this.props.editorShortcuts)) {
+            if (this.props.blocksTabVisible && shouldSuppressNativeBlocklyShortcut(event, this.props.editorShortcuts)) {
                 event.preventDefault();
                 event.stopPropagation();
                 return;
@@ -983,6 +985,7 @@ MenuBar.propTypes = {
     isRtl: PropTypes.bool,
     isShared: PropTypes.bool,
     isShowingProject: PropTypes.bool,
+    blocksTabVisible: PropTypes.bool,
     isProjectRunning: PropTypes.bool,
     isTotallyNormal: PropTypes.bool,
     isUpdating: PropTypes.bool,
@@ -1075,6 +1078,7 @@ const mapStateToProps = (state, ownProps) => {
         isRtl: state.locales.isRtl,
         isUpdating: getIsUpdating(loadingState),
         isShowingProject: getIsShowingProject(loadingState),
+        blocksTabVisible: state.scratchGui.editorTab.activeTabIndex === BLOCKS_TAB_INDEX,
         isProjectRunning: state.scratchGui.vmStatus.running,
         locale: state.locales.locale,
         loginMenuOpen: loginMenuOpen(state),
