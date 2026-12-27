@@ -111,6 +111,7 @@ class Blocks extends React.Component {
         this.ScratchBlocks = VMScratchBlocks(props.vm, false);
 
         const persistedFeatureFlags = readPersistedBlocklyFeatureFlags();
+        this.ScratchBlocks.ExtenderMutation.PREPEND_EXTENDER = persistedFeatureFlags?.prependExtender === true;
         this.ScratchBlocks.FeatureFlags = Object.assign(this.ScratchBlocks.FeatureFlags || {}, persistedFeatureFlags, {
             enableModernFlyoutVisibilityAnimation: !motionIsReduced()
         });
@@ -474,6 +475,21 @@ class Blocks extends React.Component {
     updateToolbox () {
         this.toolboxUpdateTimeout = false;
 
+        const rail = this.workspace.toolbox_.HtmlDiv;
+        rail.setAttribute('data-restoring-category', '');
+        try {
+            this.refreshToolboxContents();
+            // Commit the restored highlight before enabling category transitions again.
+            rail.getBoundingClientRect();
+        } finally {
+            rail.removeAttribute('data-restoring-category');
+        }
+
+        const queue = this.toolboxUpdateQueue;
+        this.toolboxUpdateQueue = [];
+        queue.forEach(fn => fn());
+    }
+    refreshToolboxContents () {
         const categoryId = this.workspace.toolbox_.getSelectedCategoryId();
         const offset = this.workspace.toolbox_.getCategoryScrollOffset();
 
@@ -497,9 +513,6 @@ class Blocks extends React.Component {
             this.workspace.toolbox_.setFlyoutScrollPos(currentCategoryPos);
         }
 
-        const queue = this.toolboxUpdateQueue;
-        this.toolboxUpdateQueue = [];
-        queue.forEach(fn => fn());
     }
 
     withToolboxUpdates (fn) {

@@ -11,6 +11,7 @@
 }
 
 :root[data-tw-reduced-motion] :global(.blocklyFlyout),
+:root[data-tw-reduced-motion] :global(.blocklyToolboxDeleteOverlay),
 :root[data-tw-reduced-motion] :global(.blocklyToolboxDiv) {
     transition: none !important;
     animation: none !important;

@@ -54,20 +54,30 @@
   background: var(--sa-palette-icon, none) center / contain no-repeat;
 }
 
-/* Modern bubbles expand from a stripe into the selection background. Keep
-   the icon in its own fixed-size slot, independent of that animation. */
 .scratchCategoryMenuVariant-modern-list .scratchCategoryItemBubble::after {
   content: none;
 }
 
-.scratchCategoryMenuVariant-modern-list .scratchCategoryMenuItem:not(.scratchCategoryHasIcon)::before {
-  content: var(--sa-palette-icon, none);
+.scratchCategoryMenuVariant-modern-list .categorySelected:not(.scratchCategoryHasIcon):is(
+  .scratchCategoryId-motion, .scratchCategoryId-looks, .scratchCategoryId-sound,
+  .scratchCategoryId-events, .scratchCategoryId-control, .scratchCategoryId-sensing,
+  .scratchCategoryId-camera, .scratchCategoryId-operators, .scratchCategoryId-string,
+  .scratchCategoryId-variables, .scratchCategoryId-lists, .scratchCategoryId-myBlocks
+) {
+  --sa-palette-slot: "";
+  --sa-palette-label-margin: 0;
+}
+
+.scratchCategoryMenuVariant-modern-list .categorySelected:not(.scratchCategoryHasIcon)::before {
+  content: var(--sa-palette-slot, none);
   flex: 0 0 1rem;
   width: 1rem;
   height: 1rem;
-  object-fit: contain;
+  background: var(--sa-palette-icon) center / contain no-repeat;
   position: relative;
   z-index: 1;
-  border-radius: 50%;
-  background-color: var(--scratch-category-colour);
+}
+
+.scratchCategoryMenuVariant-modern-list .categorySelected:not(.scratchCategoryHasIcon) .scratchCategoryMenuItemLabel {
+  margin-left: var(--sa-palette-label-margin, 0.35em);
 }

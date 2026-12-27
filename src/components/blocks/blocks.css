@@ -103,6 +103,10 @@
     zoom: calc(1 / var(--tw-editor-ui-scale, 1));
 }
 
+.blocks :global([data-restoring-category] .scratchCategoryMenuVariant-modern-list .scratchCategoryItemBubble) {
+    transition: none;
+}
+
 [dir="rtl"] .blocks :global(.blocklyFlyout) {
     border-right: none;
     border-left: 1px solid $ui-black-transparent;
