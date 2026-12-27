@@ -11,6 +11,7 @@ import VM from 'scratch-vm';
 import log from '../lib/log.js';
 import Prompt from './prompt.jsx';
 import BlocksComponent from '../components/blocks/blocks.jsx';
+import toolboxDeleteIcon from '../components/blocks/toolbox-delete.svg';
 import ExtensionLibrary from './extension-library.jsx';
 import extensionData from '../lib/libraries/extensions/index.jsx';
 import CustomProcedures from './custom-procedures.jsx';
@@ -145,6 +146,7 @@ class Blocks extends React.Component {
             'onWorkspaceUpdate',
             'onWorkspaceMetricsChange',
             'openStagePositionPicker',
+            'prepareToolboxDeleteOverlay',
             'setBlocks',
             'setLocale',
             'handleEnableProcedureReturns',
@@ -340,6 +342,31 @@ class Blocks extends React.Component {
         this.props.vm.clearFlyoutBlocks();
 
         AddonHooks.blocklyWorkspace = null;
+    }
+    prepareToolboxDeleteOverlay () {
+        const toolbox = this.workspace && this.workspace.getToolbox();
+        if (!toolbox || !toolbox.HtmlDiv) return;
+        const host = toolbox.HtmlDiv.parentElement;
+        const enabled = this.ScratchBlocks.FeatureFlags.enableModernToolboxDeleteOverlay &&
+            toolbox.HtmlDiv.classList.contains('blocklyToolboxDivVariant-modern-list');
+        host.toggleAttribute('data-toolbox-delete-overlay', Boolean(enabled));
+        if (!enabled) return;
+
+        // Blockly only creates the overlay at injection time. The preference
+        // can also be enabled later, without replacing the workspace.
+        if (!toolbox.deleteOverlay_) {
+            const overlay = host.ownerDocument.createElement('div');
+            overlay.className = 'blocklyToolboxDeleteOverlay';
+            overlay.setAttribute('aria-hidden', 'true');
+            const icon = host.ownerDocument.createElement('img');
+            icon.className = 'blocklyToolboxDeleteOverlayIcon';
+            icon.src = toolboxDeleteIcon;
+            icon.alt = '';
+            overlay.appendChild(icon);
+            host.appendChild(overlay);
+            toolbox.deleteOverlay_ = overlay;
+        }
+        toolbox.updateDeleteOverlayBounds_();
     }
     clearStagePositionPicker () {
         if (this.stagePositionPickerCleanup) {
@@ -881,6 +908,7 @@ class Blocks extends React.Component {
                 <DroppableBlocks
                     componentRef={this.setBlocks}
                     onDrop={this.handleDrop}
+                    onPointerDownCapture={this.prepareToolboxDeleteOverlay}
                     {...props}
                 />
                 {this.state.prompt ? (

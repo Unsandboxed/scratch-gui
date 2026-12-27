@@ -338,9 +338,15 @@ const applyBlocklyFeatureFlags = settings => {
     if (!scratchBlocks) return;
 
     scratchBlocks.FeatureFlags = scratchBlocks.FeatureFlags || {};
+    const iconsChanged = scratchBlocks.FeatureFlags.enableExtensionBlockIconURIs !== settings.enableExtensionBlockIconURIs;
     Object.assign(scratchBlocks.FeatureFlags, settings);
 
     const workspace = scratchBlocks.mainWorkspace;
+    if (iconsChanged && workspace) {
+        workspace.render();
+        const flyout = workspace.getFlyout();
+        if (flyout) flyout.getWorkspace().render();
+    }
     const toolbox = workspace && workspace.getToolbox ? workspace.getToolbox() : null;
     if (toolbox && toolbox.refreshModernUiState_) toolbox.refreshModernUiState_();
     setFlyoutHoverOverflow(toolbox && toolbox.flyout_, settings.enableFlyoutHoverOverflow);
@@ -817,12 +823,6 @@ const mapDispatchToProps = dispatch => ({
         };
         writeBlocklyFeatureFlagSettings(nextSettings);
         applyBlocklyFeatureFlags(nextSettings);
-        if (flagKey === 'enableExtensionBlockIconURIs') {
-            const vm = typeof window !== 'undefined' ? window.vm : null;
-            if (vm && vm.extensionManager && vm.extensionManager.refreshBlocks) {
-                vm.extensionManager.refreshBlocks();
-            }
-        }
         dispatch(refreshUiPreferences());
     },
     onResetBlocklyFeatureFlags: () => {

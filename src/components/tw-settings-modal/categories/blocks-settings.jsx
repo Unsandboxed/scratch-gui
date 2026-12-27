@@ -80,15 +80,15 @@ const messages = defineMessages({
         description: 'Help text for joined stack corners setting',
         id: 'tw.settingsModal.featureJoinedStackCornersHelp'
     },
-    extensionBlockIcons: {
-        defaultMessage: 'Show Extension Block Icons',
-        description: 'Blocks setting label to show extension block icon URIs',
-        id: 'tw.settingsModal.extensionBlockIcons'
+    hideExtensionBlockIcons: {
+        defaultMessage: 'Hide Extension Block Icons',
+        description: 'Blocks setting to hide the leading icon on extension blocks',
+        id: 'tw.settingsModal.hideExtensionBlockIcons'
     },
-    extensionBlockIconsHelp: {
-        defaultMessage: 'Shows icons on extension blocks in the toolbox and workspace.',
+    hideExtensionBlockIconsHelp: {
+        defaultMessage: 'Hides the icon on extension blocks in the toolbox and workspace. Category icons stay visible.',
         description: 'Help text for extension block icon visibility setting',
-        id: 'tw.settingsModal.extensionBlockIconsHelp'
+        id: 'tw.settingsModal.hideExtensionBlockIconsHelp'
     },
     categoryClickBehavior: {
         defaultMessage: 'Category Click Behavior',
@@ -454,22 +454,22 @@ const BlocksSettings = props => {
 
             {includesQuery(
                 props.searchQuery,
-                props.intl.formatMessage(messages.extensionBlockIcons),
-                'extension icon blockiconuri block icon uri'
+                props.intl.formatMessage(messages.hideExtensionBlockIcons),
+                'blockIconURI blockIconURIs block icon uri hide block icons'
             ) && (
                 <Setting
-                    active={props.blocklyFeatureFlags.enableExtensionBlockIconURIs !== false}
-                    help={props.intl.formatMessage(messages.extensionBlockIconsHelp)}
+                    active={props.blocklyFeatureFlags.enableExtensionBlockIconURIs === false}
+                    help={props.intl.formatMessage(messages.hideExtensionBlockIconsHelp)}
                     primary={(
                         <label className={styles.label} htmlFor="settings-enableExtensionBlockIconURIs">
                             <span className={styles.checkboxLabel}>
                                 <FancyCheckbox
                                     className={styles.checkbox}
                                     id="settings-enableExtensionBlockIconURIs"
-                                    checked={props.blocklyFeatureFlags.enableExtensionBlockIconURIs !== false}
-                                    onChange={e => props.onSetBlocklyFeatureFlag('enableExtensionBlockIconURIs', e.target.checked)}
+                                    checked={props.blocklyFeatureFlags.enableExtensionBlockIconURIs === false}
+                                    onChange={e => props.onSetBlocklyFeatureFlag('enableExtensionBlockIconURIs', !e.target.checked)}
                                 />
-                                {props.intl.formatMessage(messages.extensionBlockIcons)}
+                                {props.intl.formatMessage(messages.hideExtensionBlockIcons)}
                             </span>
                         </label>
                     )}
