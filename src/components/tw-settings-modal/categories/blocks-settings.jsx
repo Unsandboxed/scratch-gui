@@ -209,6 +209,21 @@ const messages = defineMessages({
         defaultMessage: 'Reset Workspace Settings',
         description: 'Button label to reset all workspace settings on this page',
         id: 'tw.settingsModal.resetWorkspaceSettings'
+    },
+    allowCategoryDrag: {
+        defaultMessage: 'Allow dragging toolbox categories',
+        description: 'Toggle drag reordering of built-in and extension categories',
+        id: 'tw.settingsModal.allowCategoryDrag'
+    },
+    categoryDragHelp: {
+        defaultMessage: 'Drag a category to move it. On touchscreens, hold it first. Turn this off to lock your order.',
+        description: 'Explains the toolbox reorder gesture and lock',
+        id: 'tw.settingsModal.categoryDragHelp'
+    },
+    resetCategoryOrder: {
+        defaultMessage: 'Reset category order',
+        description: 'Restore the default toolbox category order',
+        id: 'tw.settingsModal.resetCategoryOrder'
     }
 });
 
@@ -338,6 +353,30 @@ const BlocksSettings = props => {
     return (
         <React.Fragment>
             <Header>{props.intl.formatMessage(messages.toolboxHeading)}</Header>
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.allowCategoryDrag),
+                props.intl.formatMessage(messages.resetCategoryOrder), 'reorder extensions') && (
+                <Setting
+                    active={props.categoryDrag}
+                    inlineSecondary
+                    help={props.intl.formatMessage(messages.categoryDragHelp)}
+                    primary={(
+                        <label className={styles.checkboxLabel} htmlFor="settings-category-drag">
+                            <FancyCheckbox
+                                className={styles.checkbox}
+                                id="settings-category-drag"
+                                checked={props.categoryDrag}
+                                onChange={e => props.onSetCategoryDrag(e.target.checked)}
+                            />
+                            {props.intl.formatMessage(messages.allowCategoryDrag)}
+                        </label>
+                    )}
+                    secondary={props.hasCategoryOrder && (
+                        <button type="button" className={styles.resetCategoryOrder} onClick={props.onResetCategoryOrder}>
+                            {props.intl.formatMessage(messages.resetCategoryOrder)}
+                        </button>
+                    )}
+                />
+            )}
 
             {isModernStyle && includesQuery(
                 props.searchQuery,
@@ -621,6 +660,10 @@ const BlocksSettings = props => {
 };
 
 BlocksSettings.propTypes = {
+    categoryDrag: PropTypes.bool.isRequired,
+    hasCategoryOrder: PropTypes.bool.isRequired,
+    onSetCategoryDrag: PropTypes.func.isRequired,
+    onResetCategoryOrder: PropTypes.func.isRequired,
     blocklyFeatureFlags: PropTypes.objectOf(PropTypes.oneOfType([PropTypes.bool, PropTypes.oneOf(['off', 'subtle', 'violence'])])).isRequired,
     confirmLargeStackDelete: PropTypes.bool.isRequired,
     flyoutPreviewSize: PropTypes.oneOf(['small', 'normal', 'large']).isRequired,

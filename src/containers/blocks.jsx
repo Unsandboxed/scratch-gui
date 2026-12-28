@@ -2,6 +2,8 @@ import bindAll from 'lodash.bindall';
 import debounce from 'lodash.debounce';
 import defaultsDeep from 'lodash.defaultsdeep';
 import makeToolboxXML from '../lib/make-toolbox-xml';
+import {applyCategoryOrder, categoryNodes, moveCategory} from '../lib/toolbox-category-order';
+import {refreshUiPreferences} from '../reducers/tw';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {intlShape, injectIntl, defineMessages} from 'react-intl';
@@ -51,6 +53,10 @@ import {
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,
     readRememberToolboxCategorySetting,
+    readCategoryDragSetting,
+    readCategoryOrderKey,
+    decodeCategoryOrder,
+    writeCategoryOrder,
     setFlyoutHoverOverflow,
     writeLastToolboxCategorySetting
 } from '../lib/tw-ui-preferences';
@@ -128,6 +134,7 @@ class Blocks extends React.Component {
             'detachVM',
             'clearStagePositionPicker',
             'getToolboxXML',
+            'handleCategoryReorder',
             'handleCategorySelected',
             'handleConnectionModalStart',
             'handleDrop',
@@ -200,7 +207,9 @@ class Blocks extends React.Component {
             },
             Blocks.defaultOptions
         );
+        workspaceConfig.toolbox = this.orderedToolbox(workspaceConfig.toolbox);
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
+        this.updateCategoryDrag();
         setFlyoutHoverOverflow(this.workspace.getFlyout(),
             this.ScratchBlocks.FeatureFlags.enableFlyoutHoverOverflow !== false);
         AddonHooks.blocklyWorkspace = this.workspace;
@@ -280,6 +289,8 @@ class Blocks extends React.Component {
             this.state.prompt !== nextState.prompt ||
             this.props.isVisible !== nextProps.isVisible ||
             this.props.legacyToolbox !== nextProps.legacyToolbox ||
+            this.props.categoryDrag !== nextProps.categoryDrag ||
+            this.props.categoryOrderKey !== nextProps.categoryOrderKey ||
             this._renderedToolboxXML !== nextProps.toolboxXML ||
             this.props.extensionLibraryVisible !== nextProps.extensionLibraryVisible ||
             this.props.customProceduresVisible !== nextProps.customProceduresVisible ||
@@ -290,6 +301,8 @@ class Blocks extends React.Component {
         );
     }
     componentDidUpdate (prevProps) {
+        if (prevProps.categoryDrag !== this.props.categoryDrag) this.updateCategoryDrag();
+        if (prevProps.categoryOrderKey !== this.props.categoryOrderKey) this.requestToolboxUpdate();
         if (this.props.legacyToolbox !== prevProps.legacyToolbox) {
             const toolboxXML = this.getToolboxXML();
             if (toolboxXML) this.props.updateToolboxState(toolboxXML);
@@ -460,6 +473,21 @@ class Blocks extends React.Component {
             this.updateToolbox();
         }, 0);
     }
+    orderedToolbox (xml) {
+        if (!xml || !this.props.categoryOrderKey) return xml;
+        const tree = typeof xml === 'string' ? this.ScratchBlocks.Xml.textToDom(xml) : xml.cloneNode(true);
+        return applyCategoryOrder(tree, decodeCategoryOrder(this.props.categoryOrderKey));
+    }
+    updateCategoryDrag () {
+        if (this.workspace.toolbox_) {
+            this.workspace.toolbox_.onCategoryReorder = this.props.categoryDrag ? this.handleCategoryReorder : null;
+        }
+    }
+    handleCategoryReorder (moved, before) {
+        const visible = categoryNodes(this.workspace.options.languageTree).map(node => node.getAttribute('id'));
+        const order = moveCategory(decodeCategoryOrder(this.props.categoryOrderKey), visible, moved, before);
+        this.props.onSaveCategoryOrder(order);
+    }
     setLocale () {
         this.ScratchBlocks.ScratchMsgs.setLocale(this.props.locale);
         this.props.vm.setLocale(this.props.locale, this.props.messages)
@@ -492,14 +520,15 @@ class Blocks extends React.Component {
         queue.forEach(fn => fn());
     }
     refreshToolboxContents () {
-        const categoryId = this.workspace.toolbox_.getSelectedCategoryId();
+        const toolbox = this.workspace.toolbox_;
+        const categoryId = toolbox.selectedItem_ && toolbox.getSelectedCategoryId();
         const offset = this.workspace.toolbox_.getCategoryScrollOffset();
 
         if (readRememberToolboxCategorySetting() && categoryId) {
             writeLastToolboxCategorySetting(categoryId);
         }
 
-        this.workspace.updateToolbox(this.props.toolboxXML);
+        this.workspace.updateToolbox(this.orderedToolbox(this.props.toolboxXML));
         this._renderedToolboxXML = this.props.toolboxXML;
 
         // In order to catch any changes that mutate the toolbox during "normal runtime"
@@ -507,7 +536,13 @@ class Blocks extends React.Component {
         // Using the setter function will rerender the entire toolbox which we just rendered.
         this.workspace.toolboxRefreshEnabled_ = true;
 
+        if (!categoryId) {
+            toolbox.setSelectedItem(null, false);
+            return;
+        }
         const currentCategoryPos = this.workspace.toolbox_.getCategoryPositionById(categoryId);
+        if (!Number.isFinite(currentCategoryPos)) return;
+        toolbox.selectCategoryById(categoryId);
         const currentCategoryLen = this.workspace.toolbox_.getCategoryLengthById(categoryId);
         if (offset < currentCategoryLen) {
             this.workspace.toolbox_.setFlyoutScrollPos(currentCategoryPos + offset);
@@ -913,6 +948,9 @@ class Blocks extends React.Component {
             onRequestCloseCustomProcedures,
             toolboxXML,
             legacyToolbox,
+            categoryDrag,
+            categoryOrderKey,
+            onSaveCategoryOrder,
             updateMetrics: updateMetricsProp,
             useCatBlocks,
             workspaceMetrics,
@@ -998,6 +1036,9 @@ Blocks.propTypes = {
     theme: PropTypes.instanceOf(Theme),
     toolboxXML: PropTypes.string,
     legacyToolbox: PropTypes.bool,
+    categoryDrag: PropTypes.bool,
+    categoryOrderKey: PropTypes.string,
+    onSaveCategoryOrder: PropTypes.func.isRequired,
     updateMetrics: PropTypes.func,
     updateToolboxState: PropTypes.func,
     useCatBlocks: PropTypes.bool,
@@ -1042,12 +1083,18 @@ const mapStateToProps = state => ({
     messages: state.locales.messages,
     toolboxXML: state.scratchGui.toolbox.toolboxXML,
     legacyToolbox: readLegacyToolboxSetting(),
+    categoryDrag: readCategoryDragSetting(),
+    categoryOrderKey: readCategoryOrderKey(),
     customProceduresVisible: state.scratchGui.customProcedures.active,
     workspaceMetrics: state.scratchGui.workspaceMetrics,
     useCatBlocks: isTimeTravel2020(state)
 });
 
 const mapDispatchToProps = dispatch => ({
+    onSaveCategoryOrder: ids => {
+        writeCategoryOrder(ids);
+        dispatch(refreshUiPreferences());
+    },
     onActivateColorPicker: callback => dispatch(activateColorPicker(callback)),
     onActivateCustomProcedures: (data, callback) => dispatch(activateCustomProcedures(data, callback)),
     onOpenConnectionModal: id => {
