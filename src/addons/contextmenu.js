@@ -11,7 +11,10 @@ const onReactContextMenu = function (e) {
   if (!e.target) return;
   const ctxTarget = e.target.closest(".react-contextmenu-wrapper");
   if (!ctxTarget) return;
-  let ctxMenu = ctxTarget.querySelector("nav.react-contextmenu");
+  const menuRoot = ctxTarget.dataset.contextMenuId
+    ? document.getElementById(ctxTarget.dataset.contextMenuId)
+    : ctxTarget;
+  let ctxMenu = menuRoot?.querySelector("nav.react-contextmenu");
   let type;
   const extra = {};
   if (false && !ctxMenu && ctxTarget.closest(".monitor-overlay")) {
@@ -42,6 +45,7 @@ const onReactContextMenu = function (e) {
   } else {
     return;
   }
+  if (!ctxMenu) return;
   const ctx = {
     menuItem: ctxMenu,
     target: ctxTarget,
