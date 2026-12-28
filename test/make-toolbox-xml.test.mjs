@@ -2,6 +2,16 @@ import {describe, test} from 'node:test';
 import assert from 'node:assert/strict';
 import makeToolboxXML from '../src/lib/make-toolbox-xml.js';
 import {writeLegacyToolboxSetting} from '../src/lib/tw-ui-preferences.js';
+import {moveCategory} from '../src/lib/toolbox-category-order.js';
+
+test('moving an extension between built-ins retains missing categories for later projects', () => {
+    const saved = ['motion', 'music', 'looks', 'pen'];
+    const visible = ['motion', 'looks', 'pen', 'videoSensing'];
+    assert.deepEqual(moveCategory(saved, visible, 'pen', 'looks'),
+        ['motion', 'music', 'pen', 'looks', 'videoSensing']);
+    assert.deepEqual(moveCategory(saved, visible, 'motion', null),
+        ['music', 'looks', 'pen', 'videoSensing', 'motion']);
+});
 
 const getCategoryXML = (toolboxXML, categoryId) => {
     const pattern = new RegExp(`<category[^>]*id="${categoryId}"[^>]*>[\\s\\S]*?<\\/category>`);

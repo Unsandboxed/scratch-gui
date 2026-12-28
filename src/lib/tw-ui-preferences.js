@@ -6,6 +6,8 @@ const SPRITE_SELECTOR_DENSITY_STORAGE_KEY = 'tw:spriteSelectorDensity';
 const LEGACY_COMPACT_SELECTOR_STORAGE_KEY = 'tw:spriteSelectorCompact';
 const REMEMBER_TOOLBOX_CATEGORY_STORAGE_KEY = 'tw:rememberToolboxCategory';
 const LEGACY_TOOLBOX_STORAGE_KEY = 'tw:legacyToolbox';
+const CATEGORY_ORDER_KEY = 'tw:toolboxCategoryOrder';
+const CATEGORY_DRAG_KEY = 'tw:allowToolboxCategoryDrag';
 const LAST_TOOLBOX_CATEGORY_STORAGE_KEY = 'tw:lastToolboxCategory';
 const STAGE_ON_LEFT_STORAGE_KEY = 'tw:stageOnLeft';
 
@@ -17,6 +19,16 @@ const DEFAULT_SPRITE_SELECTOR_DENSITY = 'comfortable';
 const DEFAULT_STAGE_ON_LEFT = false;
 
 const canUseStorage = () => typeof window !== 'undefined' && Boolean(window.localStorage);
+
+const readCategoryDragSetting = () => !canUseStorage() || window.localStorage.getItem(CATEGORY_DRAG_KEY) !== '0';
+const writeCategoryDragSetting = enabled => {
+    if (canUseStorage()) window.localStorage.setItem(CATEGORY_DRAG_KEY, enabled ? '1' : '0');
+};
+const readCategoryOrderKey = () => (canUseStorage() && window.localStorage.getItem(CATEGORY_ORDER_KEY)) || '';
+const decodeCategoryOrder = key => key ? key.split(' ').map(decodeURIComponent) : [];
+const writeCategoryOrder = ids => {
+    if (canUseStorage()) window.localStorage.setItem(CATEGORY_ORDER_KEY, ids.map(encodeURIComponent).join(' '));
+};
 
 const readUiScaleSetting = () => {
     if (!canUseStorage()) return DEFAULT_UI_SCALE;
@@ -200,6 +212,11 @@ export {
     readModalBlurEnabledSetting,
     readMotionPreferenceSetting,
     readRememberToolboxCategorySetting,
+    readCategoryDragSetting,
+    writeCategoryDragSetting,
+    readCategoryOrderKey,
+    decodeCategoryOrder,
+    writeCategoryOrder,
     readStageOnLeftSetting,
     readSpriteSelectorDensitySetting,
     readUiScaleSetting,

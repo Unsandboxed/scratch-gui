@@ -25,6 +25,10 @@ import {
     readLegacyToolboxSetting,
     readMotionPreferenceSetting,
     readRememberToolboxCategorySetting,
+    readCategoryDragSetting,
+    readCategoryOrderKey,
+    writeCategoryDragSetting,
+    writeCategoryOrder,
     readStageOnLeftSetting,
     readSpriteSelectorDensitySetting,
     readUiScaleSetting,
@@ -683,6 +687,8 @@ const mapStateToProps = state => ({
     forceAccentInDarkMode: readForceAccentInDarkModeSetting(),
     motionPreference: readMotionPreferenceSetting(),
     rememberToolboxCategory: readRememberToolboxCategorySetting(),
+    categoryDrag: readCategoryDragSetting(),
+    hasCategoryOrder: Boolean(readCategoryOrderKey()),
     stageOnLeft: readStageOnLeftSetting(),
     ...readBlocklyWorkspaceSettings(),
     blocklyFeatureFlags: readBlocklyFeatureFlagSettings(),
@@ -781,8 +787,18 @@ const mapDispatchToProps = dispatch => ({
         dispatch(refreshUiPreferences());
     },
     onResetBlocksSettings: () => {
+        writeCategoryDragSetting(true);
+        writeCategoryOrder([]);
         resetBlocklyFeatureFlags();
         resetBlocklyWorkspaceSettings();
+        dispatch(refreshUiPreferences());
+    },
+    onSetCategoryDrag: enabled => {
+        writeCategoryDragSetting(enabled);
+        dispatch(refreshUiPreferences());
+    },
+    onResetCategoryOrder: () => {
+        writeCategoryOrder([]);
         dispatch(refreshUiPreferences());
     },
     onSetSnapStrength: value => {
