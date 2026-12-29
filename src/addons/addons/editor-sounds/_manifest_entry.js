@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Editor sound effects",
-  "description": "Plays sound effects when you connect or delete blocks.",
+  "description": "Plays sound effects when you pick up, position, drop, connect, or delete blocks.",
   "credits": [
     {
       "name": "GarboMuffin"
