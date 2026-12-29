@@ -1,7 +1,9 @@
-export default async function ({ addon, console }) {
+export default async function ({ addon }) {
   const ScratchBlocks = await addon.tab.traps.getBlockly();
   const injectCurrent = () => {
-    const workspace = Blockly.getMainWorkspace();
+    ScratchBlocks.WORKSPACE_SOUNDS_ENABLED = !addon.self.disabled;
+    if (addon.self.disabled) return;
+    const workspace = ScratchBlocks.getMainWorkspace();
     const pathToMedia = workspace.options.pathToMedia;
     ScratchBlocks.inject.loadSounds_(pathToMedia, workspace);
   };
@@ -13,15 +15,12 @@ export default async function ({ addon, console }) {
   const originalInit = ScratchBlocks.init_;
   ScratchBlocks.init_ = function (...args) {
     const wksp = args[0];
-    wksp.options.hasSounds = true;
+    if (!addon.self.disabled) wksp.options.hasSounds = true;
     return originalInit.call(this, ...args);
   };
 
   addon.self.addEventListener("disabled", () => {
-    const workspace = Blockly.getMainWorkspace();
-    const audio = workspace.getAudioManager();
-    delete audio.SOUNDS_.click;
-    delete audio.SOUNDS_.delete;
+    ScratchBlocks.WORKSPACE_SOUNDS_ENABLED = false;
   });
   addon.self.addEventListener("reenabled", injectCurrent);
 }
