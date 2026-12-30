@@ -56,18 +56,21 @@ const SNAP_STRENGTH_VALUES = ['soft', 'normal', 'strong'];
 const FLYOUT_PREVIEW_SIZE_VALUES = ['small', 'normal', 'large'];
 const LARGE_DELETE_CONFIRM_PATCH_VERSION = 2;
 
-const BLOCKLY_FEATURE_FLAG_DEFAULTS = {
+const TOOLBOX_FLAG_DEFAULTS = {
     enableFlyoutHoverOverflow: true,
     enableModernCategoryDeselect: true,
     enableModernFlyoutScrollToTopChevron: true,
     enableModernFlyoutEdgeFade: true,
     enableModernToolboxDeleteOverlay: true,
-    enableCategoryScrollOffsetMemory: true,
+    enableCategoryScrollOffsetMemory: true
+};
+const BLOCK_FLAG_DEFAULTS = {
     enableJoinedStackCorners: false,
     prependExtender: false,
     jellyBlocksMode: 'off',
     enableExtensionBlockIconURIs: true
 };
+const BLOCKLY_FEATURE_FLAG_DEFAULTS = {...TOOLBOX_FLAG_DEFAULTS, ...BLOCK_FLAG_DEFAULTS};
 
 const BLOCKLY_WORKSPACE_SETTINGS_DEFAULTS = {
     snapStrength: SNAP_STRENGTH_DEFAULT,
@@ -296,9 +299,10 @@ const applyBlocklyWorkspaceSettings = settings => {
     applyWorkspaceFlyoutScale(scratchBlocks);
 };
 
-const resetBlocklyWorkspaceSettings = () => {
-    writeBlocklyWorkspaceSettings(BLOCKLY_WORKSPACE_SETTINGS_DEFAULTS);
-    applyBlocklyWorkspaceSettings(BLOCKLY_WORKSPACE_SETTINGS_DEFAULTS);
+const resetBlocklyWorkspaceSettings = (defaults = BLOCKLY_WORKSPACE_SETTINGS_DEFAULTS) => {
+    const settings = {...readBlocklyWorkspaceSettings(), ...defaults};
+    writeBlocklyWorkspaceSettings(settings);
+    applyBlocklyWorkspaceSettings(settings);
 };
 
 const readBlocklyFeatureFlagSettings = () => {
@@ -363,9 +367,10 @@ const applyBlocklyFeatureFlags = settings => {
     }
 };
 
-const resetBlocklyFeatureFlags = () => {
-    writeBlocklyFeatureFlagSettings(BLOCKLY_FEATURE_FLAG_DEFAULTS);
-    applyBlocklyFeatureFlags(BLOCKLY_FEATURE_FLAG_DEFAULTS);
+const resetBlocklyFeatureFlags = (defaults = BLOCKLY_FEATURE_FLAG_DEFAULTS) => {
+    const settings = {...readBlocklyFeatureFlagSettings(), ...defaults};
+    writeBlocklyFeatureFlagSettings(settings);
+    applyBlocklyFeatureFlags(settings);
 };
 
 const messages = defineMessages({
@@ -765,14 +770,17 @@ const mapDispatchToProps = dispatch => ({
         writeStageOnLeftSetting(Boolean(enabled));
         dispatch(refreshUiPreferences());
     },
-    onResetAppearanceSettings: currentTheme => {
+    onResetLayoutSettings: () => {
         writeUiScaleSetting(DEFAULT_UI_SCALE);
-        appearanceEffects.forEach(key => writeMotionEffect(key, true));
-        writeModalBlurEnabledSetting(DEFAULT_MODAL_BLUR_ENABLED);
-        writeLegacyToolboxSetting(false);
-        writeForceAccentInDarkModeSetting(DEFAULT_FORCE_ACCENT_IN_DARK_MODE);
         writeSpriteSelectorDensitySetting(DEFAULT_SPRITE_SELECTOR_DENSITY);
         writeStageOnLeftSetting(DEFAULT_STAGE_ON_LEFT);
+        applyGlobalUiPreferences();
+        dispatch(refreshUiPreferences());
+    },
+    onResetAppearanceSettings: currentTheme => {
+        appearanceEffects.forEach(key => writeMotionEffect(key, true));
+        writeModalBlurEnabledSetting(DEFAULT_MODAL_BLUR_ENABLED);
+        writeForceAccentInDarkModeSetting(DEFAULT_FORCE_ACCENT_IN_DARK_MODE);
 
         if (typeof window !== 'undefined' && window.localStorage) {
             window.localStorage.removeItem('tw:theme');
@@ -783,12 +791,24 @@ const mapDispatchToProps = dispatch => ({
         dispatch(refreshUiPreferences());
     },
     onResetBlocksSettings: () => {
-        workspaceEffects.forEach(key => writeMotionEffect(key, true));
+        writeMotionEffect('wrap', true);
+        writeMotionEffect('slide', true);
+        resetBlocklyFeatureFlags(BLOCK_FLAG_DEFAULTS);
+        resetBlocklyWorkspaceSettings({
+            snapStrength: SNAP_STRENGTH_DEFAULT,
+            confirmLargeStackDelete: CONFIRM_LARGE_STACK_DELETE_DEFAULT
+        });
+        applyGlobalUiPreferences();
+        dispatch(refreshUiPreferences());
+    },
+    onResetToolboxSettings: () => {
+        writeMotionEffect('toolbox', true);
+        writeLegacyToolboxSetting(false);
         writeCategoryDragSetting(true);
         writeCategoryOrder([]);
-        resetBlocklyFeatureFlags();
+        resetBlocklyFeatureFlags(TOOLBOX_FLAG_DEFAULTS);
+        resetBlocklyWorkspaceSettings({flyoutPreviewSize: FLYOUT_PREVIEW_SIZE_DEFAULT});
         applyGlobalUiPreferences();
-        resetBlocklyWorkspaceSettings();
         dispatch(refreshUiPreferences());
     },
     onSetCategoryDrag: enabled => {

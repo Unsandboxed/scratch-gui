@@ -6,7 +6,9 @@ import Box from '../box/box.jsx';
 import Modal from '../../containers/modal.jsx';
 import AddonsIframeContainer from './categories/addons-iframe-container.jsx';
 import AppearanceSettings from './categories/appearance-settings.jsx';
+import LayoutSettings from './categories/layout-settings.jsx';
 import BlocksSettings from './categories/blocks-settings.jsx';
+import ToolboxSettings from './categories/toolbox-settings.jsx';
 import ProjectSettings from './categories/project-settings.jsx';
 import downloadBlob from '../../lib/download-blob.js';
 import styles from './settings-modal.css';
@@ -28,11 +30,9 @@ const messages = defineMessages({
         description: 'Settings modal category for appearance options',
         id: 'tw.settingsModal.categoryAppearance'
     },
-    categoryBlocks: {
-        defaultMessage: 'Workspace',
-        description: 'Settings modal category for blocks options',
-        id: 'tw.settingsModal.categoryBlocks'
-    },
+    categoryLayout: {defaultMessage: 'Layout', id: 'tw.settingsModal.categoryLayout'},
+    categoryBlocks: {defaultMessage: 'Blocks', id: 'tw.settingsModal.blocksCategory'},
+    categoryToolbox: {defaultMessage: 'Toolbox', id: 'tw.settingsModal.categoryToolbox'},
     categoryAddons: {
         defaultMessage: 'Addons',
         description: 'Settings modal category for addon options',
@@ -46,9 +46,13 @@ const messages = defineMessages({
 });
 
 const CATEGORY_PROJECT = 'project';
-const CATEGORY_APPEARANCE = 'appearance';
-const CATEGORY_BLOCKS = 'blocks';
 const CATEGORY_ADDONS = 'addons';
+const editorCategories = {
+    appearance: {label: messages.categoryAppearance, pane: AppearanceSettings},
+    layout: {label: messages.categoryLayout, pane: LayoutSettings},
+    blocks: {label: messages.categoryBlocks, pane: BlocksSettings},
+    toolbox: {label: messages.categoryToolbox, pane: ToolboxSettings}
+};
 
 const SearchInput = props => (
     <div className={styles.searchRow}>
@@ -71,6 +75,7 @@ SearchInput.propTypes = {
 const SettingsModalComponent = props => {
     const [category, setCategory] = React.useState(props.initialCategory || CATEGORY_PROJECT);
     const [searchQuery, setSearchQuery] = React.useState('');
+    const CategoryPane = editorCategories[category]?.pane || ProjectSettings;
 
     const handleSelectCategory = nextCategory => {
         setCategory(nextCategory);
@@ -99,20 +104,16 @@ const SettingsModalComponent = props => {
                         {props.intl.formatMessage(messages.categoryProject)}
                     </button>
                     <div className={styles.divider} />
-                    <button
-                        type="button"
-                        className={classNames(styles.category, {[styles.active]: category === CATEGORY_APPEARANCE})}
-                        onClick={() => handleSelectCategory(CATEGORY_APPEARANCE)}
-                    >
-                        {props.intl.formatMessage(messages.categoryAppearance)}
-                    </button>
-                    <button
-                        type="button"
-                        className={classNames(styles.category, {[styles.active]: category === CATEGORY_BLOCKS})}
-                        onClick={() => handleSelectCategory(CATEGORY_BLOCKS)}
-                    >
-                        {props.intl.formatMessage(messages.categoryBlocks)}
-                    </button>
+                    {Object.entries(editorCategories).map(([key, {label}]) => (
+                        <button
+                            key={key}
+                            type="button"
+                            className={classNames(styles.category, {[styles.active]: category === key})}
+                            onClick={() => handleSelectCategory(key)}
+                        >
+                            {props.intl.formatMessage(label)}
+                        </button>
+                    ))}
                     <div className={styles.divider} />
                     <button
                         type="button"
@@ -133,27 +134,13 @@ const SettingsModalComponent = props => {
                             onChange={setSearchQuery}
                         />
                     )}
-                    {category === CATEGORY_APPEARANCE ? (
-                        <div className={styles.categoryPane}>
-                            <AppearanceSettings
-                                {...props}
-                                searchQuery={searchQuery}
-                            />
-                        </div>
-                    ) : category === CATEGORY_BLOCKS ? (
-                        <div className={styles.categoryPane}>
-                            <BlocksSettings
-                                {...props}
-                                searchQuery={searchQuery}
-                            />
-                        </div>
-                    ) : category === CATEGORY_ADDONS ? (
+                    {category === CATEGORY_ADDONS ? (
                         <div className={classNames(styles.categoryPane, styles.addonsCategoryPane)}>
                             <AddonsIframeContainer />
                         </div>
                     ) : (
                         <div className={styles.categoryPane}>
-                            <ProjectSettings
+                            <CategoryPane
                                 {...props}
                                 searchQuery={searchQuery}
                             />
@@ -176,7 +163,7 @@ SettingsModalComponent.propTypes = {
     forceAccentInDarkMode: PropTypes.bool,
     highQualityPen: PropTypes.bool,
     infiniteClones: PropTypes.bool,
-    initialCategory: PropTypes.oneOf([CATEGORY_PROJECT, CATEGORY_APPEARANCE, CATEGORY_BLOCKS, CATEGORY_ADDONS]),
+    initialCategory: PropTypes.oneOf([CATEGORY_PROJECT, ...Object.keys(editorCategories), CATEGORY_ADDONS]),
     interpolation: PropTypes.bool,
     intl: intlShape,
     isEmbedded: PropTypes.bool,

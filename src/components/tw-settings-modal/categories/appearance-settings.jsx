@@ -3,8 +3,6 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import FancyCheckbox from '../../tw-fancy-checkbox/checkbox.jsx';
-import FancyDropdown from '../../tw-fancy-dropdown/fancy-dropdown.jsx';
-import helpIcon from '../help-icon.svg';
 import styles from '../settings-modal.css';
 import MotionEffect from '../motion-effect.jsx';
 import {
@@ -18,6 +16,8 @@ import {
     STYLE_CLASSIC,
     STYLE_MODERN
 } from '../../../lib/themes';
+import {Header, includesQuery, SettingBooleanWithHelp, SettingSelect} from '../settings-controls.jsx';
+
 const messages = defineMessages({
     help: {
         defaultMessage: 'Click for help',
@@ -44,35 +44,10 @@ const messages = defineMessages({
         description: 'Appearance style option modern',
         id: 'tw.settingsModal.styleModern'
     },
-    spriteDensity: {
-        defaultMessage: 'Sprite Selector Density',
-        description: 'Appearance setting label',
-        id: 'tw.settingsModal.spriteDensity'
-    },
-    spriteDensityComfortable: {
-        defaultMessage: 'Comfortable',
-        description: 'Sprite density option',
-        id: 'tw.settingsModal.spriteDensityComfortable'
-    },
-    spriteDensityCompact: {
-        defaultMessage: 'Compact',
-        description: 'Sprite density option',
-        id: 'tw.settingsModal.spriteDensityCompact'
-    },
-    spriteDensityUltra: {
-        defaultMessage: 'Ultra-compact',
-        description: 'Sprite density option',
-        id: 'tw.settingsModal.spriteDensityUltra'
-    },
-    uiScale: {
-        defaultMessage: 'Editor UI Scale',
-        description: 'Appearance setting label',
-        id: 'tw.settingsModal.uiScale'
-    },
-    accentsHeading: {
-        defaultMessage: 'Accents',
-        description: 'Appearance settings subsection heading for accent controls',
-        id: 'tw.settingsModal.accentsHeading'
+    motionHeading: {
+        defaultMessage: 'Motion',
+        description: 'Appearance settings subsection for transitions and hover movement',
+        id: 'tw.settingsModal.motionHeading'
     },
     advancedAppearance: {
         defaultMessage: 'Advanced',
@@ -83,30 +58,10 @@ const messages = defineMessages({
         description: 'Appearance setting label for modal backdrop blur',
         id: 'tw.settingsModal.modalBlur'
     },
-    legacyToolbox: {
-        defaultMessage: 'Use legacy toolbox',
-        description: 'Use the older block palette in the editor',
-        id: 'tw.settingsModal.legacyToolbox'
-    },
-    legacyToolboxHelp: {
-        defaultMessage: 'Show the older set of blocks and categories in the palette. Blocks already in your project are not changed.',
-        description: 'Explains the legacy toolbox setting',
-        id: 'tw.settingsModal.legacyToolboxHelp'
-    },
     modalBlurHelp: {
         defaultMessage: 'Adds a soft blur behind popups and dialogs.',
         description: 'Help text for modal backdrop blur setting',
         id: 'tw.settingsModal.modalBlurHelp'
-    },
-    stageOnLeft: {
-        defaultMessage: 'Place Stage on Left Side',
-        description: 'Appearance setting for placing stage preview on the left side',
-        id: 'tw.settingsModal.stageOnLeft'
-    },
-    stageOnLeftHelp: {
-        defaultMessage: 'Moves the stage and sprite pane to the left side of the editor, similar to Scratch 2 layout.',
-        description: 'Help text for placing stage preview on the left side',
-        id: 'tw.settingsModal.stageOnLeftHelp'
     },
     accentMode: {
         defaultMessage: 'Accent',
@@ -160,147 +115,16 @@ const messages = defineMessages({
     }
 });
 
-const includesQuery = (query, ...terms) => {
-    const normalized = String(query || '').trim().toLowerCase();
-    if (!normalized) return true;
-    return terms.some(term => String(term || '').toLowerCase().includes(normalized));
-};
-
-const Header = props => (
-    <div className={styles.header}>
-        {props.children}
-        <div className={styles.divider} />
-    </div>
-);
-
-Header.propTypes = {
-    children: PropTypes.node
-};
-
-const SettingSelect = ({id, label, value, onChange, children}) => {
-    const options = React.Children.toArray(children)
-        .filter(child => child && child.props)
-        .map(child => ({
-            value: String(child.props.value),
-            label: child.props.children,
-            disabled: Boolean(child.props.disabled)
-        }));
-
-    return (
-        <div className={styles.setting}>
-            <div className={styles.label}>
-                <span id={id}>{label}</span>
-                <FancyDropdown
-                    className={styles.selectControl}
-                    value={String(value)}
-                    options={options}
-                    onChange={onChange}
-                    ariaLabel={typeof label === 'string' ? label : id}
-                />
-            </div>
-        </div>
-    );
-};
-
-const SettingBooleanWithHelp = ({
-    id,
-    checked,
-    onChange,
-    label,
-    helpText,
-    helpTitle
-}) => {
-    const [helpVisible, setHelpVisible] = React.useState(false);
-
-    return (
-        <div className={classNames(styles.setting, {[styles.active]: checked})}>
-            <div className={styles.label}>
-                <label htmlFor={id}>
-                    <span className={styles.checkboxLabel}>
-                        <FancyCheckbox
-                            className={styles.checkbox}
-                            id={id}
-                            checked={checked}
-                            onChange={onChange}
-                        />
-                        {label}
-                    </span>
-                </label>
-                <button
-                    type="button"
-                    className={styles.helpIcon}
-                    title={helpTitle}
-                    onClick={() => setHelpVisible(previous => !previous)}
-                >
-                    <img
-                        src={helpIcon}
-                        draggable={false}
-                    />
-                </button>
-            </div>
-            {helpVisible ? <div className={styles.detail}>{helpText}</div> : null}
-        </div>
-    );
-};
-
-SettingBooleanWithHelp.propTypes = {
-    checked: PropTypes.bool.isRequired,
-    helpText: PropTypes.node.isRequired,
-    helpTitle: PropTypes.string.isRequired,
-    id: PropTypes.string.isRequired,
-    label: PropTypes.node.isRequired,
-    onChange: PropTypes.func.isRequired
-};
-
-SettingSelect.propTypes = {
-    children: PropTypes.node,
-    id: PropTypes.string.isRequired,
-    label: PropTypes.node.isRequired,
-    onChange: PropTypes.func.isRequired,
-    value: PropTypes.string.isRequired
-};
-
 const AppearanceSettings = props => {
-    const styleOptions = [
-        {value: STYLE_CLASSIC, label: props.intl.formatMessage(messages.styleClassic)},
-        {value: STYLE_MODERN, label: props.intl.formatMessage(messages.styleModern)}
-    ];
-
-    const densityOptions = [
-        {value: 'comfortable', label: props.intl.formatMessage(messages.spriteDensityComfortable)},
-        {value: 'compact', label: props.intl.formatMessage(messages.spriteDensityCompact)},
-        {value: 'ultra', label: props.intl.formatMessage(messages.spriteDensityUltra)}
-    ];
-
-    const uiScaleOptions = [
-        {value: '0.85', label: '85%'},
-        {value: '0.9', label: '90%'},
-        {value: '0.95', label: '95%'},
-        {value: '1', label: '100%'},
-        {value: '1.05', label: '105%'},
-        {value: '1.1', label: '110%'},
-        {value: '1.15', label: '115%'}
-    ];
-
-    const showAccentSection = includesQuery(
-        props.searchQuery,
-        props.intl.formatMessage(messages.accentsHeading),
-        props.intl.formatMessage(messages.accentMode),
-        'accent color'
-    );
     const advancedTitle = props.intl.formatMessage(messages.advancedAppearance);
     const showForceAccent = includesQuery(props.searchQuery, advancedTitle, props.intl.formatMessage(messages.forceAccentInDarkMode));
     const showBlur = includesQuery(props.searchQuery, advancedTitle, props.intl.formatMessage(messages.modalBlur));
-    const legacyToolboxLabel = props.intl.formatMessage(messages.legacyToolbox);
-    const showLegacyToolbox = includesQuery(props.searchQuery, advancedTitle, legacyToolboxLabel, 'toolbox xml');
     const onAccentSelectionChange = event => {
         props.onChangeTheme(props.theme.set('accent', event.target.value), props.theme);
     };
-
     return (
         <React.Fragment>
             <Header>{props.intl.formatMessage(messages.appearanceHeading)}</Header>
-
             {includesQuery(props.searchQuery, props.intl.formatMessage(messages.layoutStyle), 'theme style') && (
                 <SettingSelect
                     id="settings-layout-style"
@@ -308,91 +132,34 @@ const AppearanceSettings = props => {
                     value={props.theme.style}
                     onChange={e => props.onChangeTheme(props.theme.set('style', e.target.value))}
                 >
-                    {styleOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
+                    <option value={STYLE_CLASSIC}>{props.intl.formatMessage(messages.styleClassic)}</option>
+                    <option value={STYLE_MODERN}>{props.intl.formatMessage(messages.styleModern)}</option>
                 </SettingSelect>
             )}
-
-            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.spriteDensity), 'density sprite list') && (
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.accentMode), 'accents', 'accent color') && (
                 <SettingSelect
-                    id="settings-sprite-density"
-                    label={props.intl.formatMessage(messages.spriteDensity)}
-                    value={props.spriteSelectorDensity}
-                    onChange={e => props.onSetSpriteSelectorDensity(e.target.value)}
+                    id="settings-accent-mode"
+                    label={props.intl.formatMessage(messages.accentMode)}
+                    value={props.theme.accent}
+                    onChange={onAccentSelectionChange}
                 >
-                    {densityOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
+                    <option value={ACCENT_GRAY}>{props.intl.formatMessage(messages.accentDefault)}</option>
+                    <option value={ACCENT_RED}>{props.intl.formatMessage(messages.accentRed)}</option>
+                    <option value={ACCENT_PURPLE}>{props.intl.formatMessage(messages.accentPurple)}</option>
+                    <option value={ACCENT_BLUE}>{props.intl.formatMessage(messages.accentBlue)}</option>
+                    <option value={ACCENT_GREEN}>{props.intl.formatMessage(messages.accentGreen)}</option>
+                    <option value={ACCENT_RAINBOW}>{props.intl.formatMessage(messages.accentPride)}</option>
+                    <option value={ACCENT_TRANS}>{props.intl.formatMessage(messages.accentTrans)}</option>
                 </SettingSelect>
             )}
 
-            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.uiScale), 'zoom scale size') && (
-                <SettingSelect
-                    id="settings-ui-scale"
-                    label={props.intl.formatMessage(messages.uiScale)}
-                    value={String(props.uiScale)}
-                    onChange={e => props.onSetUiScale(Number(e.target.value))}
-                >
-                    {uiScaleOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                </SettingSelect>
-            )}
-
-            {showAccentSection && (
-                <React.Fragment>
-                    <Header>{props.intl.formatMessage(messages.accentsHeading)}</Header>
-
-                    <SettingSelect
-                        id="settings-accent-mode"
-                        label={props.intl.formatMessage(messages.accentMode)}
-                        value={props.theme.accent}
-                        onChange={onAccentSelectionChange}
-                    >
-                        <option value={ACCENT_GRAY}>{props.intl.formatMessage(messages.accentDefault)}</option>
-                        <option value={ACCENT_RED}>{props.intl.formatMessage(messages.accentRed)}</option>
-                        <option value={ACCENT_PURPLE}>{props.intl.formatMessage(messages.accentPurple)}</option>
-                        <option value={ACCENT_BLUE}>{props.intl.formatMessage(messages.accentBlue)}</option>
-                        <option value={ACCENT_GREEN}>{props.intl.formatMessage(messages.accentGreen)}</option>
-                        <option value={ACCENT_RAINBOW}>{props.intl.formatMessage(messages.accentPride)}</option>
-                        <option value={ACCENT_TRANS}>{props.intl.formatMessage(messages.accentTrans)}</option>
-                    </SettingSelect>
-
-                </React.Fragment>
-            )}
-
+            {!(props.searchQuery || '').trim() && <Header>{props.intl.formatMessage(messages.motionHeading)}</Header>}
             <MotionEffect {...props} effect="transitions" />
             <MotionEffect {...props} effect="hover" />
 
-            {includesQuery(
-                props.searchQuery,
-                props.intl.formatMessage(messages.stageOnLeft),
-                'stage left side layout scratch 2'
-            ) && (
-                <SettingBooleanWithHelp
-                    id="settings-stage-on-left"
-                    checked={props.stageOnLeft}
-                    onChange={e => props.onSetStageOnLeft(e.target.checked)}
-                    label={props.intl.formatMessage(messages.stageOnLeft)}
-                    helpText={props.intl.formatMessage(messages.stageOnLeftHelp)}
-                    helpTitle={props.intl.formatMessage(messages.help)}
-                />
-            )}
-
-            {(showBlur || showForceAccent || showLegacyToolbox) && (
+            {(showBlur || showForceAccent) && (
                 <React.Fragment>
                     <Header>{advancedTitle}</Header>
-                    {showLegacyToolbox && (
-                        <SettingBooleanWithHelp
-                            id="settings-legacy-toolbox"
-                            checked={props.legacyToolbox}
-                            onChange={e => props.onSetLegacyToolbox(e.target.checked)}
-                            label={legacyToolboxLabel}
-                            helpText={props.intl.formatMessage(messages.legacyToolboxHelp)}
-                            helpTitle={props.intl.formatMessage(messages.help)}
-                        />
-                    )}
                     {showForceAccent && (
                         <div className={classNames(styles.setting, {[styles.active]: props.forceAccentInDarkMode})}>
                             <label className={styles.label} htmlFor="settings-force-accent-dark-mode">
@@ -439,20 +206,12 @@ AppearanceSettings.propTypes = {
     intl: intlShape,
     forceAccentInDarkMode: PropTypes.bool.isRequired,
     modalBlurEnabled: PropTypes.bool.isRequired,
-    legacyToolbox: PropTypes.bool.isRequired,
-    onSetLegacyToolbox: PropTypes.func.isRequired,
     onChangeTheme: PropTypes.func.isRequired,
     onSetForceAccentInDarkMode: PropTypes.func.isRequired,
     onSetModalBlurEnabled: PropTypes.func.isRequired,
     onResetAppearanceSettings: PropTypes.func.isRequired,
-    onSetStageOnLeft: PropTypes.func.isRequired,
-    onSetSpriteSelectorDensity: PropTypes.func.isRequired,
-    onSetUiScale: PropTypes.func.isRequired,
     searchQuery: PropTypes.string,
-    spriteSelectorDensity: PropTypes.oneOf(['comfortable', 'compact', 'ultra']).isRequired,
-    stageOnLeft: PropTypes.bool.isRequired,
-    theme: PropTypes.object.isRequired,
-    uiScale: PropTypes.number.isRequired
+    theme: PropTypes.object.isRequired
 };
 
 export default AppearanceSettings;
