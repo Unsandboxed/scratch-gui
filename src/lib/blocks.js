@@ -1,4 +1,5 @@
 import LazyScratchBlocks from './tw-lazy-scratch-blocks';
+import getCostumeUrl from './get-costume-url';
 
 /**
  * Connect scratch blocks with the vm
@@ -90,7 +91,9 @@ export default function (vm) {
 
     const costumesMenu = function () {
         if (vm.editingTarget && vm.editingTarget.getCostumes().length > 0) {
-            return vm.editingTarget.getCostumes().map(costume => [costume.name, costume.name]);
+            return vm.editingTarget.getCostumes().map(({name, asset}) =>
+                asset ? [name, name, () => getCostumeUrl(asset)] : [name, name]
+            );
         }
         return [['', '']];
     };

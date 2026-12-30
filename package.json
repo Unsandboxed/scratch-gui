@@ -80,7 +80,7 @@
     "redux": "3.7.2",
     "redux-throttle": "0.1.1",
     "scratch-audio": "github:TurboWarp/scratch-audio#develop",
-    "scratch-blocks": "github:Unsandboxed/scratch-blocks#404fa9f589ea7c814c34edb070268a93c931782c",
+    "scratch-blocks": "github:Unsandboxed/scratch-blocks#980bf575e67c404939c43e45aab497fc83d08af8",
     "scratch-paint": "github:Unsandboxed/scratch-paint#develop",
     "scratch-render": "github:Unsandboxed/scratch-render#develop",
     "scratch-vm": "github:Unsandboxed/scratch-vm#develop",
