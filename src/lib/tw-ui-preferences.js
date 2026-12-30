@@ -1,5 +1,4 @@
 const UI_SCALE_STORAGE_KEY = 'tw:uiScale';
-const MOTION_STORAGE_KEY = 'tw:motionPreference';
 const MODAL_BLUR_STORAGE_KEY = 'tw:modalBlurEnabled';
 const FORCE_ACCENT_IN_DARK_MODE_STORAGE_KEY = 'tw:forceAccentInDarkMode';
 const SPRITE_SELECTOR_DENSITY_STORAGE_KEY = 'tw:spriteSelectorDensity';
@@ -12,7 +11,6 @@ const LAST_TOOLBOX_CATEGORY_STORAGE_KEY = 'tw:lastToolboxCategory';
 const STAGE_ON_LEFT_STORAGE_KEY = 'tw:stageOnLeft';
 
 const DEFAULT_UI_SCALE = 1;
-const DEFAULT_MOTION_PREFERENCE = 'system';
 const DEFAULT_MODAL_BLUR_ENABLED = true;
 const DEFAULT_FORCE_ACCENT_IN_DARK_MODE = false;
 const DEFAULT_SPRITE_SELECTOR_DENSITY = 'comfortable';
@@ -45,34 +43,20 @@ const writeUiScaleSetting = value => {
     window.localStorage.setItem(UI_SCALE_STORAGE_KEY, String(clamped));
 };
 
-const readMotionPreferenceSetting = () => {
-    if (!canUseStorage()) return DEFAULT_MOTION_PREFERENCE;
-    const value = window.localStorage.getItem(MOTION_STORAGE_KEY);
-    if (value === 'full' || value === 'reduced' || value === 'system') return value;
-    try {
-        const legacy = JSON.parse(window.localStorage.getItem('tw:blocklyFeatureFlags'));
-        if (legacy && legacy.enableModernFlyoutVisibilityAnimation === false) return 'reduced';
-    } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
+const appearanceEffects = ['transitions', 'hover'];
+const workspaceEffects = ['toolbox', 'wrap', 'slide'];
+const readMotionEffect = effect => !canUseStorage() || window.localStorage.getItem(`tw:motion:${effect}`) !== '0';
+const writeMotionEffect = (effect, enabled) => {
+    if (canUseStorage()) {
+        if (enabled) window.localStorage.removeItem(`tw:motion:${effect}`);
+        else window.localStorage.setItem(`tw:motion:${effect}`, '0');
     }
-    return DEFAULT_MOTION_PREFERENCE;
-};
-
-const writeMotionPreferenceSetting = value => {
-    if (!canUseStorage()) return;
-    window.localStorage.setItem(MOTION_STORAGE_KEY, value);
 };
 
 const jellyBlocksModeFromFlags = flags => {
     const mode = flags?.jellyBlocksMode;
     if (mode === 'subtle' || mode === 'violence' || mode === 'off') return mode;
     return flags?.enableJellyBlocks === true ? 'violence' : 'off';
-};
-
-const motionIsReduced = () => {
-    const motion = readMotionPreferenceSetting();
-    return motion === 'reduced' || (motion === 'system' && typeof window !== 'undefined' &&
-        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
 };
 
 const readModalBlurEnabledSetting = () => {
@@ -184,10 +168,11 @@ const applyGlobalUiPreferences = () => {
 
     root.style.setProperty('--tw-editor-ui-scale', String(uiScale));
 
-    const reduced = motionIsReduced();
-    root.toggleAttribute('data-tw-reduced-motion', reduced);
+    for (const effect of [...appearanceEffects, ...workspaceEffects]) {
+        root.toggleAttribute(`data-tw-no-${effect}`, !readMotionEffect(effect));
+    }
     if (window.ScratchBlocks && window.ScratchBlocks.FeatureFlags) {
-        window.ScratchBlocks.FeatureFlags.enableModernFlyoutVisibilityAnimation = !reduced;
+        window.ScratchBlocks.FeatureFlags.enableModernFlyoutVisibilityAnimation = readMotionEffect('toolbox');
         const flyout = window.ScratchBlocks.mainWorkspace?.getToolbox()?.flyout_;
         flyout?.refreshModernUiState_?.();
     }
@@ -198,19 +183,19 @@ const applyGlobalUiPreferences = () => {
 export {
     DEFAULT_FORCE_ACCENT_IN_DARK_MODE,
     DEFAULT_MODAL_BLUR_ENABLED,
-    DEFAULT_MOTION_PREFERENCE,
+    appearanceEffects,
+    workspaceEffects,
     DEFAULT_SPRITE_SELECTOR_DENSITY,
     DEFAULT_STAGE_ON_LEFT,
     DEFAULT_UI_SCALE,
     applyGlobalUiPreferences,
-    motionIsReduced,
     jellyBlocksModeFromFlags,
     setFlyoutHoverOverflow,
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,
     readForceAccentInDarkModeSetting,
     readModalBlurEnabledSetting,
-    readMotionPreferenceSetting,
+    readMotionEffect,
     readRememberToolboxCategorySetting,
     readCategoryDragSetting,
     writeCategoryDragSetting,
@@ -224,7 +209,7 @@ export {
     writeLastToolboxCategorySetting,
     writeLegacyToolboxSetting,
     writeModalBlurEnabledSetting,
-    writeMotionPreferenceSetting,
+    writeMotionEffect,
     writeRememberToolboxCategorySetting,
     writeStageOnLeftSetting,
     writeSpriteSelectorDensitySetting,

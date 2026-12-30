@@ -4,15 +4,18 @@
 /* This is for overriding some styles that don't really "belong" to any existing stylesheets */
 /* Try to use this sparingly, otherwise this will become unmaintainable again... */
 
-:root[data-tw-reduced-motion] {
+:root[data-tw-no-transitions] {
     --theme-ui-motion-duration: 0s !important;
+}
+
+:root[data-tw-no-hover] {
     --theme-ui-hover-scale: 1 !important;
     --theme-ui-hover-translate-y: 0px !important;
 }
 
-:root[data-tw-reduced-motion] :global(.blocklyFlyout),
-:root[data-tw-reduced-motion] :global(.blocklyToolboxDeleteOverlay),
-:root[data-tw-reduced-motion] :global(.blocklyToolboxDiv) {
+:root[data-tw-no-toolbox] :global(.blocklyFlyout),
+:root[data-tw-no-toolbox] :global(.blocklyToolboxDeleteOverlay),
+:root[data-tw-no-toolbox] :global(.blocklyToolboxDiv) {
     transition: none !important;
     animation: none !important;
 }

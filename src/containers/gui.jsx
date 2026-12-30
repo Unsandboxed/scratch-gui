@@ -62,14 +62,9 @@ class GUI extends React.Component {
     componentDidMount () {
         setIsScratchDesktop(this.props.isScratchDesktop);
         applyGlobalUiPreferences();
-        this.motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-        this.motionQuery?.addEventListener?.('change', applyGlobalUiPreferences);
         this.props.onStorageInit(storage);
         this.props.onVmInit(this.props.vm);
         setProjectIdMetadata(this.props.projectId);
-    }
-    componentWillUnmount () {
-        this.motionQuery?.removeEventListener?.('change', applyGlobalUiPreferences);
     }
     componentDidUpdate (prevProps) {
         if (this.props.projectId !== prevProps.projectId) {

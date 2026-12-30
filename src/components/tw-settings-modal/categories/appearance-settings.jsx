@@ -6,6 +6,7 @@ import FancyCheckbox from '../../tw-fancy-checkbox/checkbox.jsx';
 import FancyDropdown from '../../tw-fancy-dropdown/fancy-dropdown.jsx';
 import helpIcon from '../help-icon.svg';
 import styles from '../settings-modal.css';
+import MotionEffect from '../motion-effect.jsx';
 import {
     ACCENT_BLUE,
     ACCENT_GRAY,
@@ -73,28 +74,9 @@ const messages = defineMessages({
         description: 'Appearance settings subsection heading for accent controls',
         id: 'tw.settingsModal.accentsHeading'
     },
-    reducedMotion: {
-        defaultMessage: 'Motion Preference',
-        description: 'Appearance setting label',
-        id: 'tw.settingsModal.reducedMotion'
-    },
-    motionSystem: {
-        defaultMessage: 'System',
-        description: 'Motion preference option',
-        id: 'tw.settingsModal.motionSystem'
-    },
-    motionFull: {
-        defaultMessage: 'Full',
-        id: 'tw.settingsModal.motionFull'
-    },
     advancedAppearance: {
         defaultMessage: 'Advanced',
         id: 'tw.settingsModal.advancedAppearance'
-    },
-    motionReduced: {
-        defaultMessage: 'Reduced',
-        description: 'Motion preference option',
-        id: 'tw.settingsModal.motionReduced'
     },
     modalBlur: {
         defaultMessage: 'Blur Modal Backgrounds',
@@ -380,18 +362,8 @@ const AppearanceSettings = props => {
                 </React.Fragment>
             )}
 
-            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.reducedMotion), 'animation motion') && (
-                <SettingSelect
-                    id="settings-motion-preference"
-                    label={props.intl.formatMessage(messages.reducedMotion)}
-                    value={props.motionPreference}
-                    onChange={e => props.onSetMotionPreference(e.target.value)}
-                >
-                    <option value="system">{props.intl.formatMessage(messages.motionSystem)}</option>
-                    <option value="full">{props.intl.formatMessage(messages.motionFull)}</option>
-                    <option value="reduced">{props.intl.formatMessage(messages.motionReduced)}</option>
-                </SettingSelect>
-            )}
+            <MotionEffect {...props} effect="transitions" />
+            <MotionEffect {...props} effect="hover" />
 
             {includesQuery(
                 props.searchQuery,
@@ -469,11 +441,9 @@ AppearanceSettings.propTypes = {
     modalBlurEnabled: PropTypes.bool.isRequired,
     legacyToolbox: PropTypes.bool.isRequired,
     onSetLegacyToolbox: PropTypes.func.isRequired,
-    motionPreference: PropTypes.oneOf(['system', 'full', 'reduced']).isRequired,
     onChangeTheme: PropTypes.func.isRequired,
     onSetForceAccentInDarkMode: PropTypes.func.isRequired,
     onSetModalBlurEnabled: PropTypes.func.isRequired,
-    onSetMotionPreference: PropTypes.func.isRequired,
     onResetAppearanceSettings: PropTypes.func.isRequired,
     onSetStageOnLeft: PropTypes.func.isRequired,
     onSetSpriteSelectorDensity: PropTypes.func.isRequired,

@@ -48,7 +48,7 @@ import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import {findTopBlock} from '../lib/backpack/code-payload.js';
 import {gentlyRequestPersistentStorage} from '../lib/tw-persistent-storage.js';
 import {
-    motionIsReduced,
+    readMotionEffect,
     jellyBlocksModeFromFlags,
     readLastToolboxCategorySetting,
     readLegacyToolboxSetting,
@@ -121,7 +121,7 @@ class Blocks extends React.Component {
         this.ScratchBlocks.ExtenderMutation.PREPEND_EXTENDER = persistedFeatureFlags?.prependExtender === true;
         this.ScratchBlocks.FeatureFlags = Object.assign(this.ScratchBlocks.FeatureFlags || {}, persistedFeatureFlags, {
             jellyBlocksMode: jellyBlocksModeFromFlags(persistedFeatureFlags),
-            enableModernFlyoutVisibilityAnimation: !motionIsReduced()
+            enableModernFlyoutVisibilityAnimation: readMotionEffect('toolbox')
         });
 
         window.ScratchBlocks = this.ScratchBlocks;

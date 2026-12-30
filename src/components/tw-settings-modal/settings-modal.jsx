@@ -98,6 +98,7 @@ const SettingsModalComponent = props => {
                     >
                         {props.intl.formatMessage(messages.categoryProject)}
                     </button>
+                    <div className={styles.divider} />
                     <button
                         type="button"
                         className={classNames(styles.category, {[styles.active]: category === CATEGORY_APPEARANCE})}
@@ -179,7 +180,7 @@ SettingsModalComponent.propTypes = {
     interpolation: PropTypes.bool,
     intl: intlShape,
     isEmbedded: PropTypes.bool,
-    motionPreference: PropTypes.oneOf(['system', 'full', 'reduced']),
+    motionEffects: PropTypes.objectOf(PropTypes.bool),
     modalBlurEnabled: PropTypes.bool,
     onApplyStagePreset: PropTypes.func,
     onChangeTheme: PropTypes.func,
@@ -203,7 +204,7 @@ SettingsModalComponent.propTypes = {
     onSetFlyoutPreviewSize: PropTypes.func,
     onSetInfiniteClones: PropTypes.func,
     onSetModalBlurEnabled: PropTypes.func,
-    onSetMotionPreference: PropTypes.func,
+    onSetMotionEffect: PropTypes.func,
     onSetRememberToolboxCategory: PropTypes.func,
     onSetStageOnLeft: PropTypes.func,
     onResetAppearanceSettings: PropTypes.func,

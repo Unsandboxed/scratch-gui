@@ -7,6 +7,7 @@ import FancyCheckbox from '../../tw-fancy-checkbox/checkbox.jsx';
 import FancyDropdown from '../../tw-fancy-dropdown/fancy-dropdown.jsx';
 import helpIcon from '../help-icon.svg';
 import styles from '../settings-modal.css';
+import MotionEffect from '../motion-effect.jsx';
 import {STYLE_MODERN} from '../../../lib/themes';
 
 const messages = defineMessages({
@@ -86,7 +87,7 @@ const messages = defineMessages({
         id: 'tw.settingsModal.jellyBlocks'
     },
     jellyBlocksHelp: {
-        defaultMessage: 'Grab a block and the rest of the stack trails behind, then springs back when you stop or let go. Reduced motion turns this effect off.',
+        defaultMessage: 'Grab a block and the rest of the stack trails behind, then springs back when you stop or let go.',
         description: 'Help text for jelly blocks',
         id: 'tw.settingsModal.jellyBlocksHelp'
     },
@@ -353,6 +354,7 @@ const BlocksSettings = props => {
     return (
         <React.Fragment>
             <Header>{props.intl.formatMessage(messages.toolboxHeading)}</Header>
+            <MotionEffect {...props} effect="toolbox" />
             {includesQuery(props.searchQuery, props.intl.formatMessage(messages.allowCategoryDrag),
                 props.intl.formatMessage(messages.resetCategoryOrder), 'reorder extensions') && (
                 <Setting
@@ -497,6 +499,8 @@ const BlocksSettings = props => {
             )}
 
             <Header>{props.intl.formatMessage(messages.draggingHeading)}</Header>
+            <MotionEffect {...props} effect="wrap" />
+            <MotionEffect {...props} effect="slide" />
 
             {includesQuery(props.searchQuery, props.intl.formatMessage(messages.snapStrength), 'snap strength connect radius block') && (
                 <Setting

@@ -13,7 +13,8 @@ import {defaultStageSize} from '../reducers/custom-stage-size';
 import {
     DEFAULT_FORCE_ACCENT_IN_DARK_MODE,
     DEFAULT_MODAL_BLUR_ENABLED,
-    DEFAULT_MOTION_PREFERENCE,
+    appearanceEffects,
+    workspaceEffects,
     DEFAULT_SPRITE_SELECTOR_DENSITY,
     DEFAULT_STAGE_ON_LEFT,
     DEFAULT_UI_SCALE,
@@ -23,7 +24,7 @@ import {
     readModalBlurEnabledSetting,
     setFlyoutHoverOverflow,
     readLegacyToolboxSetting,
-    readMotionPreferenceSetting,
+    readMotionEffect,
     readRememberToolboxCategorySetting,
     readCategoryDragSetting,
     readCategoryOrderKey,
@@ -35,7 +36,7 @@ import {
     writeForceAccentInDarkModeSetting,
     writeModalBlurEnabledSetting,
     writeLegacyToolboxSetting,
-    writeMotionPreferenceSetting,
+    writeMotionEffect,
     writeRememberToolboxCategorySetting,
     writeStageOnLeftSetting,
     writeSpriteSelectorDensitySetting,
@@ -402,7 +403,6 @@ class UsernameModal extends React.Component {
             'handleApplyStagePreset',
             'handleSetUiScale',
             'handleSetModalBlurEnabled',
-            'handleSetMotionPreference',
             'handleSetSpriteSelectorDensity',
             'handleSetRememberToolboxCategory',
             'handleResetBlocklyFeatureFlags',
@@ -527,9 +527,6 @@ class UsernameModal extends React.Component {
     handleSetModalBlurEnabled (enabled) {
         this.props.onSetModalBlurEnabled(enabled);
     }
-    handleSetMotionPreference (value) {
-        this.props.onSetMotionPreference(value);
-    }
     handleSetRememberToolboxCategory (enabled) {
         this.props.onSetRememberToolboxCategory(enabled);
     }
@@ -584,7 +581,6 @@ class UsernameModal extends React.Component {
                 onSetSpriteSelectorDensity={this.handleSetSpriteSelectorDensity}
                 onSetUiScale={this.handleSetUiScale}
                 onSetModalBlurEnabled={this.handleSetModalBlurEnabled}
-                onSetMotionPreference={this.handleSetMotionPreference}
                 onSetRememberToolboxCategory={this.handleSetRememberToolboxCategory}
                 onSetBlocklyFeatureFlag={this.handleSetBlocklyFeatureFlag}
                 onResetBlocklyFeatureFlags={this.handleResetBlocklyFeatureFlags}
@@ -636,7 +632,7 @@ UsernameModal.propTypes = {
     turboMode: PropTypes.bool,
     cloneLimit: PropTypes.number,
     uiScale: PropTypes.number,
-    motionPreference: PropTypes.oneOf(['system', 'full', 'reduced']),
+    motionEffects: PropTypes.objectOf(PropTypes.bool),
     modalBlurEnabled: PropTypes.bool,
     spriteSelectorDensity: PropTypes.oneOf(['comfortable', 'compact', 'ultra']),
     rememberToolboxCategory: PropTypes.bool,
@@ -651,7 +647,7 @@ UsernameModal.propTypes = {
     onSetSpriteSelectorDensity: PropTypes.func,
     onSetUiScale: PropTypes.func,
     onSetModalBlurEnabled: PropTypes.func,
-    onSetMotionPreference: PropTypes.func,
+    onSetMotionEffect: PropTypes.func,
     onSetRememberToolboxCategory: PropTypes.func,
     onSetStageOnLeft: PropTypes.func,
     onResetAppearanceSettings: PropTypes.func,
@@ -685,7 +681,7 @@ const mapStateToProps = state => ({
     modalBlurEnabled: readModalBlurEnabledSetting(),
     legacyToolbox: readLegacyToolboxSetting(),
     forceAccentInDarkMode: readForceAccentInDarkModeSetting(),
-    motionPreference: readMotionPreferenceSetting(),
+    motionEffects: Object.fromEntries([...appearanceEffects, ...workspaceEffects].map(key => [key, readMotionEffect(key)])),
     rememberToolboxCategory: readRememberToolboxCategorySetting(),
     categoryDrag: readCategoryDragSetting(),
     hasCategoryOrder: Boolean(readCategoryOrderKey()),
@@ -756,8 +752,8 @@ const mapDispatchToProps = dispatch => ({
         commitTheme(dispatch, nextTheme, baseTheme, {forceDispatch: true});
         dispatch(refreshUiPreferences());
     },
-    onSetMotionPreference: value => {
-        writeMotionPreferenceSetting(value);
+    onSetMotionEffect: (key, enabled) => {
+        writeMotionEffect(key, enabled);
         applyGlobalUiPreferences();
         dispatch(refreshUiPreferences());
     },
@@ -771,7 +767,7 @@ const mapDispatchToProps = dispatch => ({
     },
     onResetAppearanceSettings: currentTheme => {
         writeUiScaleSetting(DEFAULT_UI_SCALE);
-        writeMotionPreferenceSetting(DEFAULT_MOTION_PREFERENCE);
+        appearanceEffects.forEach(key => writeMotionEffect(key, true));
         writeModalBlurEnabledSetting(DEFAULT_MODAL_BLUR_ENABLED);
         writeLegacyToolboxSetting(false);
         writeForceAccentInDarkModeSetting(DEFAULT_FORCE_ACCENT_IN_DARK_MODE);
@@ -787,9 +783,11 @@ const mapDispatchToProps = dispatch => ({
         dispatch(refreshUiPreferences());
     },
     onResetBlocksSettings: () => {
+        workspaceEffects.forEach(key => writeMotionEffect(key, true));
         writeCategoryDragSetting(true);
         writeCategoryOrder([]);
         resetBlocklyFeatureFlags();
+        applyGlobalUiPreferences();
         resetBlocklyWorkspaceSettings();
         dispatch(refreshUiPreferences());
     },
