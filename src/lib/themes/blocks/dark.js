@@ -87,6 +87,10 @@ const blockColors = {
     },
     text: 'rgba(255, 255, 255, .7)',
     textFieldText: '#E5E5E5',
+    commentFill: '#332600',
+    commentInk: '#ffffff',
+    commentBorder: '#ffbf00',
+    commentIconFilter: 'brightness(0) invert(1)',
     textField: '#4C4C4C',
     menuHover: 'rgba(255, 255, 255, 0.3)'
 };
