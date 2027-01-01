@@ -35,6 +35,15 @@ const StageComponent = props => {
         ...boxProps
     } = props;
 
+    React.useEffect(() => {
+        if (!isColorPicking) return;
+        const cancel = event => {
+            if (event.key === 'Escape') onDeactivateColorPicker();
+        };
+        window.addEventListener('keydown', cancel, true);
+        return () => window.removeEventListener('keydown', cancel, true);
+    }, [isColorPicking, onDeactivateColorPicker]);
+
     const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen);
     const minWidth = getMinWidth(stageSize);
     const transformStyle = stageDimensions.width < minWidth && !isFullScreen ? {
