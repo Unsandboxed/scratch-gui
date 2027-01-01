@@ -37,7 +37,7 @@ class Controls extends React.Component {
     }
     handleStopAllClick (e) {
         e.preventDefault();
-        this.props.vm.stopAll();
+        this.props.vm.stopAll(true);
     }
     render () {
         const {
