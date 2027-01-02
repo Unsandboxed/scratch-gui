@@ -419,8 +419,11 @@ const control = function (isInitialSetup, isStage, targetId, colors) {
         </block>
         <block id="forever" type="control_forever"/>
         ${blockSeparator}
-        <block type="control_if"/>
-        <block type="control_if_else"/>
+        <block type="control_if_else_extends" id="control_if"/>
+        <block type="control_if_else_extends" id="control_if_else">
+            <mutation branchkinds='["if","else"]'
+                argumentids='["LABEL1","CONDITION","THEN1","SUBSTACK","LABEL2","SUBSTACK2"]'/>
+        </block>
         <block id="wait_until" type="control_wait_until"/>
         <block id="repeat_until" type="control_repeat_until"/>
         <block id="while" type="control_while"/>
@@ -521,6 +524,7 @@ const sensing = function (isInitialSetup, isStage, targetId, colors) {
         <block id="current" type="sensing_current"/>
         <block type="sensing_dayssince2000"/>
         ${blockSeparator}
+        <block id="online" type="sensing_online"/>
         <block type="sensing_username"/>
         ${categorySeparator}
     </category>
@@ -538,8 +542,8 @@ const operators = function (isInitialSetup, isStage, targetId, colors) {
         id="operators"
         colour="${colors.primary}"
         secondaryColour="${colors.tertiary}">
-        <block type="operator_add">
-            <value name="NUM1">
+        <block type="operator_add_extends">
+            <value name="NUM">
                 <shadow type="math_number">
                     <field name="NUM"/>
                 </shadow>
@@ -550,8 +554,8 @@ const operators = function (isInitialSetup, isStage, targetId, colors) {
                 </shadow>
             </value>
         </block>
-        <block type="operator_subtract">
-            <value name="NUM1">
+        <block type="operator_subtract_extends">
+            <value name="NUM">
                 <shadow type="math_number">
                     <field name="NUM"/>
                 </shadow>
@@ -562,8 +566,8 @@ const operators = function (isInitialSetup, isStage, targetId, colors) {
                 </shadow>
             </value>
         </block>
-        <block type="operator_multiply">
-            <value name="NUM1">
+        <block type="operator_multiply_extends">
+            <value name="NUM">
                 <shadow type="math_number">
                     <field name="NUM"/>
                 </shadow>
@@ -574,8 +578,8 @@ const operators = function (isInitialSetup, isStage, targetId, colors) {
                 </shadow>
             </value>
         </block>
-        <block type="operator_divide">
-            <value name="NUM1">
+        <block type="operator_divide_extends">
+            <value name="NUM">
                 <shadow type="math_number">
                     <field name="NUM"/>
                 </shadow>
@@ -600,55 +604,55 @@ const operators = function (isInitialSetup, isStage, targetId, colors) {
             </value>
         </block>
         ${blockSeparator}
-        <block type="operator_gt">
-            <value name="OPERAND1">
+        <block type="operator_gt_extends">
+            <value name="TEXT">
                 <shadow type="text">
                     <field name="TEXT"/>
                 </shadow>
             </value>
-            <value name="OPERAND2">
+            <value name="TEXT2">
                 <shadow type="text">
                     <field name="TEXT">50</field>
                 </shadow>
             </value>
         </block>
-        <block type="operator_lt">
-            <value name="OPERAND1">
+        <block type="operator_lt_extends">
+            <value name="TEXT">
                 <shadow type="text">
                     <field name="TEXT"/>
                 </shadow>
             </value>
-            <value name="OPERAND2">
+            <value name="TEXT2">
                 <shadow type="text">
                     <field name="TEXT">50</field>
                 </shadow>
             </value>
         </block>
-        <block type="operator_equals">
-            <value name="OPERAND1">
+        <block type="operator_equals_extends">
+            <value name="TEXT">
                 <shadow type="text">
                     <field name="TEXT"/>
                 </shadow>
             </value>
-            <value name="OPERAND2">
+            <value name="TEXT2">
                 <shadow type="text">
                     <field name="TEXT">50</field>
                 </shadow>
             </value>
         </block>
         ${blockSeparator}
-        <block type="operator_and"/>
-        <block type="operator_or"/>
+        <block type="operator_and_extends"/>
+        <block type="operator_or_extends"/>
         <block type="operator_not"/>
         ${blockSeparator}
         ${isInitialSetup ? '' : `
-            <block type="operator_join">
-                <value name="STRING1">
+            <block type="string_join_extends">
+                <value name="TEXT">
                     <shadow type="text">
                         <field name="TEXT">${apple} </field>
                     </shadow>
                 </value>
-                <value name="STRING2">
+                <value name="TEXT2">
                     <shadow type="text">
                         <field name="TEXT">${banana}</field>
                     </shadow>
