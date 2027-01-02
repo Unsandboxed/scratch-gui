@@ -7,6 +7,7 @@ import styles from '../settings-modal.css';
 import MotionEffect from '../motion-effect.jsx';
 import {
     ACCENT_BLUE,
+    ACCENT_CUSTOM,
     ACCENT_GRAY,
     ACCENT_GREEN,
     ACCENT_PURPLE,
@@ -16,9 +17,13 @@ import {
     STYLE_CLASSIC,
     STYLE_MODERN
 } from '../../../lib/themes';
+import {getGuiColors, isHexColor} from '../../../lib/themes/accent/custom';
 import {Header, includesQuery, SettingBooleanWithHelp, SettingSelect} from '../settings-controls.jsx';
 
 const messages = defineMessages({
+    custom: {defaultMessage: 'Custom', id: 'tw.accent.custom'},
+    customColor: {defaultMessage: 'Custom accent colour', id: 'tw.settingsModal.customAccentColor'},
+    hexColor: {defaultMessage: 'Hex colour', id: 'tw.settingsModal.hexColor'},
     help: {
         defaultMessage: 'Click for help',
         description: 'Hover text of help icon in settings',
@@ -116,6 +121,38 @@ const messages = defineMessages({
 });
 
 const AppearanceSettings = props => {
+    const [hexDraft, setHexDraft] = React.useState(null);
+    const [preview, setPreview] = React.useState(null);
+    const picker = React.useRef(null);
+    const showAccent = includesQuery(props.searchQuery, props.intl.formatMessage(messages.accentMode),
+        props.intl.formatMessage(messages.customColor), 'accents', 'accent color', 'hex');
+    const changeColor = value => {
+        if (isHexColor(value) && value.toLowerCase() !== props.theme.customAccent) {
+            props.onChangeTheme(props.theme.set('customAccent', value), props.theme);
+        }
+    };
+    const showPicker = showAccent && props.theme.accent === ACCENT_CUSTOM;
+    React.useEffect(() => {
+        if (!showPicker) {
+            setPreview(null);
+            return;
+        }
+        const input = picker.current;
+        input.value = props.theme.customAccent;
+        const previewColor = () => setPreview(input.value);
+        const commit = () => {
+            changeColor(input.value);
+            setPreview(null);
+        };
+        input.addEventListener('input', previewColor);
+        input.addEventListener('change', commit);
+        input.addEventListener('blur', commit);
+        return () => {
+            input.removeEventListener('input', previewColor);
+            input.removeEventListener('change', commit);
+            input.removeEventListener('blur', commit);
+        };
+    }, [showPicker, props.theme, props.onChangeTheme]);
     const advancedTitle = props.intl.formatMessage(messages.advancedAppearance);
     const showForceAccent = includesQuery(props.searchQuery, advancedTitle, props.intl.formatMessage(messages.forceAccentInDarkMode));
     const showBlur = includesQuery(props.searchQuery, advancedTitle, props.intl.formatMessage(messages.modalBlur));
@@ -136,7 +173,7 @@ const AppearanceSettings = props => {
                     <option value={STYLE_MODERN}>{props.intl.formatMessage(messages.styleModern)}</option>
                 </SettingSelect>
             )}
-            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.accentMode), 'accents', 'accent color') && (
+            {showAccent && (
                 <SettingSelect
                     id="settings-accent-mode"
                     label={props.intl.formatMessage(messages.accentMode)}
@@ -150,7 +187,47 @@ const AppearanceSettings = props => {
                     <option value={ACCENT_GREEN}>{props.intl.formatMessage(messages.accentGreen)}</option>
                     <option value={ACCENT_RAINBOW}>{props.intl.formatMessage(messages.accentPride)}</option>
                     <option value={ACCENT_TRANS}>{props.intl.formatMessage(messages.accentTrans)}</option>
+                    <option value={ACCENT_CUSTOM}>{props.intl.formatMessage(messages.custom)}</option>
                 </SettingSelect>
+            )}
+            {showPicker && (
+                <div className={styles.setting}>
+                    {preview && (
+                        <style>{`:root {${Object.entries(getGuiColors(preview, props.forceAccentInDarkMode ? 'light' : props.theme.gui))
+                            .map(([key, value]) => `--${key}: ${value} !important;`).join('')}}`}</style>
+                    )}
+                    <div className={styles.label}>
+                        <label htmlFor="settings-custom-accent">{props.intl.formatMessage(messages.customColor)}</label>
+                        <div className={classNames(styles.selectControl, styles.accentControl)}>
+                            <span
+                                className={styles.accentSwatch}
+                                style={{backgroundColor: preview || props.theme.customAccent}}
+                            >
+                                <input
+                                    id="settings-custom-accent"
+                                    ref={picker}
+                                    type="color"
+                                    defaultValue={props.theme.customAccent}
+                                />
+                            </span>
+                            <input
+                                className={styles.accentHex}
+                                type="text"
+                                aria-label={props.intl.formatMessage(messages.hexColor)}
+                                aria-invalid={hexDraft !== null && !isHexColor(hexDraft)}
+                                spellCheck={false}
+                                size={8}
+                                maxLength={7}
+                                value={hexDraft === null ? (preview || props.theme.customAccent) : hexDraft}
+                                onChange={e => {
+                                    setHexDraft(e.target.value);
+                                    changeColor(e.target.value);
+                                }}
+                                onBlur={() => setHexDraft(null)}
+                            />
+                        </div>
+                    </div>
+                </div>
             )}
 
             {!(props.searchQuery || '').trim() && <Header>{props.intl.formatMessage(messages.motionHeading)}</Header>}

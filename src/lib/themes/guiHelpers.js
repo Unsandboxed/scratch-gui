@@ -1,4 +1,4 @@
-import {GUI_DARK, GUI_LIGHT, Theme} from '.';
+import {ACCENT_CUSTOM, GUI_DARK, GUI_LIGHT, Theme} from '.';
 import AddonHooks from '../../addons/hooks';
 import {readForceAccentInDarkModeSetting} from '../tw-ui-preferences';
 import './global-styles.css';
@@ -237,8 +237,9 @@ const evaluateCSS = css => {
 
 /**
  * @param {Theme} theme the theme
+ * @param {Theme} [previousTheme] previously applied theme
  */
-const applyGuiColors = theme => {
+const applyGuiColors = (theme, previousTheme) => {
     const doc = document.documentElement;
     doc.dataset.themeStyle = theme.style;
 
@@ -252,6 +253,10 @@ const applyGuiColors = theme => {
 
     if (theme.gui === GUI_DARK && readForceAccentInDarkModeSetting()) {
         const lightModeGuiColors = theme.set('gui', GUI_LIGHT).getGuiColors();
+        if (theme.accent === ACCENT_CUSTOM) {
+            effectiveGuiColors['menu-bar-foreground'] = lightModeGuiColors['menu-bar-foreground'];
+            effectiveGuiColors['menu-icon-filter'] = lightModeGuiColors['menu-icon-filter'];
+        }
         for (const key of FORCED_LIGHT_ACCENT_GUI_KEYS) {
             if (Object.prototype.hasOwnProperty.call(lightModeGuiColors, key)) {
                 effectiveGuiColors[key] = lightModeGuiColors[key];
@@ -294,7 +299,12 @@ const applyGuiColors = theme => {
         doc.style.setProperty(`--editorTheme3-${color}-field-background`, blockColors[color].quaternary);
     }
 
-    applyBlocklyCategoryTextMode(false);
+    const accentOnly = previousTheme && previousTheme.blocks === theme.blocks &&
+        previousTheme.gui === theme.gui && previousTheme.style === theme.style &&
+        (previousTheme.accent !== theme.accent || previousTheme.customAccent !== theme.customAccent);
+    if (!accentOnly || JSON.stringify(previousTheme.getBlockColors()) !== JSON.stringify(blockColors)) {
+        applyBlocklyCategoryTextMode(false);
+    }
 
     // Some browsers will color their interfaces to match theme-color, so if we make it the same color as our
     // menu bar, it'll look pretty cool.

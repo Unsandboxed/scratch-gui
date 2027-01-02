@@ -93,6 +93,7 @@ const FLYOUT_PREVIEW_SIZE_SCALE = {
 
 const themesAreEquivalent = (left, right) => Boolean(left && right) &&
     left.accent === right.accent &&
+    left.customAccent === right.customAccent &&
     left.gui === right.gui &&
     left.blocks === right.blocks &&
     left.style === right.style;
@@ -103,13 +104,13 @@ const normalizeThemeInput = (theme, fallbackTheme) => {
     }
 
     if (theme && typeof theme === 'object') {
-        return new Theme(theme.accent, theme.gui, theme.blocks, theme.style);
+        return new Theme(theme.accent, theme.gui, theme.blocks, theme.style, theme.customAccent);
     }
 
     return fallbackTheme;
 };
 
-const cloneTheme = theme => new Theme(theme.accent, theme.gui, theme.blocks, theme.style);
+const cloneTheme = theme => new Theme(theme.accent, theme.gui, theme.blocks, theme.style, theme.customAccent);
 
 const commitTheme = (dispatch, nextThemeInput, currentThemeInput, options = {}) => {
     const {forceDispatch = false} = options;
@@ -713,12 +714,7 @@ const mapDispatchToProps = dispatch => ({
     onResetThemeModeToSystem: currentTheme => {
         const detectedTheme = detectTheme();
         const preservedTheme = normalizeThemeInput(currentTheme, detectedTheme);
-        const nextTheme = new Theme(
-            preservedTheme.accent,
-            detectedTheme.gui,
-            preservedTheme.blocks,
-            preservedTheme.style
-        );
+        const nextTheme = preservedTheme.set('gui', detectedTheme.gui);
         commitTheme(dispatch, nextTheme, currentTheme);
     },
     onSetSpriteSelectorDensity: density => {

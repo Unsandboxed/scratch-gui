@@ -66,7 +66,8 @@ const detectTheme = () => {
             parsed.accent || systemPreferences.accent,
             parsed.gui || systemPreferences.gui,
             parsed.blocks || systemPreferences.blocks,
-            parsed.style || systemPreferences.style
+            parsed.style || systemPreferences.style,
+            parsed.customAccent
         );
     } catch (e) {
         // ignore
@@ -81,6 +82,9 @@ const detectTheme = () => {
 const persistTheme = theme => {
     const systemPreferences = systemPreferencesTheme();
     const nonDefaultSettings = {};
+    if (theme.customAccent !== systemPreferences.customAccent) {
+        nonDefaultSettings.customAccent = theme.customAccent;
+    }
 
     if (theme.accent !== systemPreferences.accent) {
         nonDefaultSettings.accent = theme.accent;

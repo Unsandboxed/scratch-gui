@@ -21,13 +21,13 @@ can set a width for example or what it should do in a flex box (eg. grow).
 }
 
 .title-field {
-    color: var(--theme-menu-bar-foreground, $menu-bar-foreground);
+    color: var(--project-title-foreground);
     font-weight: bold;
     font-size: .8rem;
 }
 
 .title-field::placeholder {
-    color: var(--theme-menu-bar-foreground, $menu-bar-foreground);
+    color: currentColor;
     opacity: 0.8;
     font-weight: normal;
     font-size: .8rem;
@@ -36,6 +36,7 @@ can set a width for example or what it should do in a flex box (eg. grow).
 
 .title-field:hover {
     background-color: $project-title-hover;
+    color: var(--theme-menu-bar-foreground, $menu-bar-foreground);
     border-color: $ui-black-transparent; /* dont use hover border from custom input */
 }
 

@@ -9,6 +9,7 @@ import {setTheme} from '../reducers/theme';
 
 const themesAreEquivalent = (left, right) => Boolean(left && right) &&
     left.accent === right.accent &&
+    left.customAccent === right.customAccent &&
     left.gui === right.gui &&
     left.blocks === right.blocks &&
     left.style === right.style;
@@ -27,7 +28,7 @@ const TWThemeManagerHOC = function (WrappedComponent) {
         }
         componentDidUpdate (prevProps) {
             if (prevProps.reduxTheme !== this.props.reduxTheme) {
-                applyGuiColors(this.props.reduxTheme);
+                applyGuiColors(this.props.reduxTheme, prevProps.reduxTheme);
             }
         }
         componentWillUnmount () {
@@ -36,12 +37,7 @@ const TWThemeManagerHOC = function (WrappedComponent) {
         handleSystemThemeChange () {
             const currentTheme = this.props.reduxTheme;
             const detectedTheme = detectTheme();
-            const newTheme = new Theme(
-                currentTheme.accent,
-                detectedTheme.gui,
-                currentTheme.blocks,
-                currentTheme.style
-            );
+            const newTheme = currentTheme.set('gui', detectedTheme.gui);
 
             if (themesAreEquivalent(newTheme, currentTheme)) {
                 return;

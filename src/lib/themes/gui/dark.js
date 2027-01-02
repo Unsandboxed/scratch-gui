@@ -35,6 +35,7 @@ const guiColors = {
     'page-foreground': '#eeeeee',
 
     'project-title-inactive': 'var(--ui-secondary)',
+    'project-title-foreground': 'var(--text-primary)',
     'project-title-hover': '#ffffff3f',
 
     'link-color': '#44aaff',

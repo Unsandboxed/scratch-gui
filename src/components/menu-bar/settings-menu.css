@@ -16,6 +16,7 @@
 }
 
 .check {
+    filter: var(--theme-menu-icon-filter, none);
     margin: 0 .25rem 0 0;
     visibility: hidden;
 }

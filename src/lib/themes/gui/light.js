@@ -1,4 +1,6 @@
 const guiColors = {
+    'accent-foreground': '#ffffff',
+    'menu-icon-filter': 'none',
     'color-scheme': 'light',
 
     'ui-primary': 'hsla(215, 100%, 95%, 1)', /* #E5F0FF */
@@ -77,6 +79,7 @@ const guiColors = {
     'page-foreground': '#000000',
 
     'project-title-inactive': 'var(--ui-white-transparent)',
+    'project-title-foreground': 'var(--theme-menu-bar-foreground, var(--menu-bar-foreground))',
     'project-title-hover': '#ffffff7f',
 
     'link-color': '#2255dd',

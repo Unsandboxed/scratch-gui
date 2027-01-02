@@ -7,6 +7,7 @@ import * as accentGray from './accent/gray';
 import * as accentGreen from './accent/green';
 import * as accentRainbow from './accent/rainbow';
 import * as accentTrans from './accent/trans';
+import * as accentCustom from './accent/custom';
 
 import * as guiLight from './gui/light';
 import * as guiDark from './gui/dark';
@@ -26,6 +27,7 @@ const ACCENT_GRAY = 'gray';
 const ACCENT_GREEN = 'green';
 const ACCENT_RAINBOW = 'rainbow';
 const ACCENT_TRANS = 'trans';
+const ACCENT_CUSTOM = 'custom';
 const ACCENT_MAP = {
     [ACCENT_PURPLE]: accentPurple,
     [ACCENT_BLUE]: accentBlue,
@@ -33,7 +35,8 @@ const ACCENT_MAP = {
     [ACCENT_GRAY]: accentGray,
     [ACCENT_GREEN]: accentGreen,
     [ACCENT_RAINBOW]: accentRainbow,
-    [ACCENT_TRANS]: accentTrans
+    [ACCENT_TRANS]: accentTrans,
+    [ACCENT_CUSTOM]: {guiColors: accentCustom.getGuiColors(accentCustom.defaultColor), blockColors: {}, effects: accentCustom.effects}
 };
 
 const ACCENT_DEFAULT = ACCENT_GRAY;
@@ -184,12 +187,13 @@ const STYLE_DEFAULT_GUI_COLORS = accentGray.STYLE_GUI_COLORS;
 let themeObjectsCreated = 0;
 
 class Theme {
-    constructor (accent, gui, blocks, style) {
+    constructor (accent, gui, blocks, style, customAccent) {
         // do not modify these directly
         /** @readonly */
         this.id = ++themeObjectsCreated;
         /** @readonly */
         this.accent = Object.prototype.hasOwnProperty.call(ACCENT_MAP, accent) ? accent : ACCENT_DEFAULT;
+        this.customAccent = accentCustom.isHexColor(customAccent) ? customAccent.toLowerCase() : accentCustom.defaultColor;
         /** @readonly */
         this.gui = Object.prototype.hasOwnProperty.call(GUI_MAP, gui) ? gui : GUI_DEFAULT;
         /** @readonly */
@@ -208,13 +212,15 @@ class Theme {
 
     set (what, to) {
         if (what === 'accent') {
-            return new Theme(to, this.gui, this.blocks, this.style);
+            return new Theme(to, this.gui, this.blocks, this.style, this.customAccent);
+        } else if (what === 'customAccent') {
+            return new Theme(ACCENT_CUSTOM, this.gui, this.blocks, this.style, to);
         } else if (what === 'gui') {
-            return new Theme(this.accent, to, this.blocks, this.style);
+            return new Theme(this.accent, to, this.blocks, this.style, this.customAccent);
         } else if (what === 'blocks') {
-            return new Theme(this.accent, this.gui, to, this.style);
+            return new Theme(this.accent, this.gui, to, this.style, this.customAccent);
         } else if (what === 'style') {
-            return new Theme(this.accent, this.gui, this.blocks, to);
+            return new Theme(this.accent, this.gui, this.blocks, to, this.customAccent);
         }
         throw new Error(`Unknown theme property: ${what}`);
     }
@@ -230,7 +236,7 @@ class Theme {
                 : ACCENT_MAP[this.accent].guiColors;
             this._guiColors = defaultsDeep(
                 {},
-                accentGuiColors,
+                this.accent === ACCENT_CUSTOM ? accentCustom.getGuiColors(this.customAccent, this.gui) : accentGuiColors,
                 getStyleGuiColors(this.style, this.gui),
                 GUI_MAP[this.gui].guiColors,
                 guiLight.guiColors
@@ -293,6 +299,7 @@ export {
     ACCENT_GREEN,
     ACCENT_RAINBOW,
     ACCENT_TRANS,
+    ACCENT_CUSTOM,
     ACCENT_MAP,
 
     GUI_LIGHT,

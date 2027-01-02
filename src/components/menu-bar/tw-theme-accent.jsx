@@ -11,6 +11,7 @@ import {
     ACCENT_GRAY,
     ACCENT_GREEN,
     ACCENT_BLUE,
+    ACCENT_CUSTOM,
     ACCENT_MAP,
     ACCENT_PURPLE,
     ACCENT_RED,
@@ -28,6 +29,7 @@ import styles from './settings-menu.css';
 import rainbowIcon from './tw-accent-rainbow.svg';
 
 const options = defineMessages({
+    [ACCENT_CUSTOM]: {defaultMessage: 'Custom', id: 'tw.accent.custom'},
     [ACCENT_GRAY]: {
         defaultMessage: 'Default',
         description: 'Name of the default accent, which adapts to match the active style.',
@@ -72,7 +74,8 @@ const ACCENT_OPTION_IDS = [
     ACCENT_BLUE,
     ACCENT_GREEN,
     ACCENT_RAINBOW,
-    ACCENT_TRANS
+    ACCENT_TRANS,
+    ACCENT_CUSTOM
 ];
 
 const icons = {
@@ -80,6 +83,7 @@ const icons = {
 };
 
 const getSwatchColors = (id, theme) => {
+    if (id === ACCENT_CUSTOM) return {backgroundColor: theme.customAccent};
     if (id === ACCENT_GRAY && theme && theme.style !== STYLE_CLASSIC) {
         const styleColors = STYLE_DEFAULT_GUI_COLORS[theme.style];
         if (styleColors && styleColors['looks-secondary']) {
