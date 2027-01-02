@@ -13,6 +13,10 @@ const soundPayload = sound => {
     };
 
     switch (assetDataFormat) {
+    case 'ogg':
+        payload.mime = 'audio/ogg';
+        payload.body = assetDataUrl.split(',')[1];
+        break;
     case 'wav':
         payload.mime = 'audio/x-wav';
         payload.body = assetDataUrl.replace('data:audio/x-wav;base64,', '');

@@ -93,7 +93,8 @@ class SoundTab extends React.Component {
 
     handleExportSound (soundIndex) {
         const item = this.props.vm.editingTarget.sprite.sounds[soundIndex];
-        const blob = new Blob([item.asset.data], {type: item.asset.assetType.contentType});
+        const type = item.asset.dataFormat === 'ogg' ? 'audio/ogg' : item.asset.assetType.contentType;
+        const blob = new Blob([item.asset.data], {type});
         downloadBlob(`${item.name}.${item.asset.dataFormat}`, blob);
     }
 

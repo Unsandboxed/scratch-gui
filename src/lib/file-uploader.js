@@ -191,6 +191,14 @@ const costumeUpload = function (fileData, fileType, vm, handleCostume, handleErr
     }
 };
 
+const isOggVorbis = fileData => {
+    const bytes = new Uint8Array(fileData);
+    if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'OggS') return false;
+    // The first packet follows the page's segment table.
+    const packet = 27 + bytes[26];
+    return bytes[packet] === 1 && String.fromCharCode(...bytes.subarray(packet + 1, packet + 7)) === 'vorbis';
+};
+
 /**
  * Handles loading a sound using the provided, context-relevant information.
  * @param {ArrayBuffer} fileData The sound data to load
@@ -218,6 +226,10 @@ const soundUpload = function (fileData, fileType, storage, handleSound, handleEr
         break;
     }
     default:
+        if (isOggVorbis(fileData)) {
+            soundFormat = 'ogg';
+            break;
+        }
         convertAudioToWav(fileData)
             .then(fixed => {
                 soundUpload(fixed, 'audio/wav', storage, handleSound, handleError);
