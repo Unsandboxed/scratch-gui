@@ -46,3 +46,15 @@
 [data-theme-style='modern'] .green-flag-icon {
     filter: brightness(0) invert(1);
 }
+
+[data-theme-style='modern'] .green-flag.turbo {
+    background-color: #cc6800;
+}
+
+[data-theme-style='modern'] .green-flag.turbo:hover {
+    background-color: #df7400;
+}
+
+[data-theme-style='modern'] .green-flag.turbo.is-active {
+    background-color: #b65c00;
+}

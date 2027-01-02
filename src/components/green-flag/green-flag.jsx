@@ -22,7 +22,8 @@ const GreenFlagComponent = function (props) {
                 className,
                 styles.greenFlag,
                 {
-                    [styles.isActive]: active
+                    [styles.isActive]: active,
+                    [styles.turbo]: turboMode
                 }
             )}
             title={title}
