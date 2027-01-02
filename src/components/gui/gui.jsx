@@ -517,7 +517,10 @@ const GUIComponent = props => {
                                         <Watermark />
                                     </Box>
                                 </TabPanel>
-                                <TabPanel className={tabClassNames.tabPanel}>
+                                <TabPanel
+                                    className={tabClassNames.tabPanel}
+                                    inert={isFullScreen ? '' : undefined}
+                                >
                                     {costumesTabVisible ? <CostumeTab
                                         vm={vm}
                                     /> : null}

@@ -30,6 +30,7 @@ class StageHeader extends React.Component {
     }
     handleKeyPress (event) {
         if (event.key === 'Escape' && this.props.isFullScreen) {
+            event.preventDefault();
             this.props.onSetStageUnFullScreen();
         }
     }
