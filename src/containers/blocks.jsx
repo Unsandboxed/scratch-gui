@@ -118,6 +118,7 @@ class Blocks extends React.Component {
         this.ScratchBlocks = VMScratchBlocks(props.vm, false);
 
         const persistedFeatureFlags = readPersistedBlocklyFeatureFlags();
+        this.ScratchBlocks.WORKSPACE_SOUNDS_ENABLED = persistedFeatureFlags?.editorSounds === true;
         this.ScratchBlocks.ExtenderMutation.PREPEND_EXTENDER = persistedFeatureFlags?.prependExtender === true;
         this.ScratchBlocks.FeatureFlags = Object.assign(this.ScratchBlocks.FeatureFlags || {}, persistedFeatureFlags, {
             jellyBlocksMode: jellyBlocksModeFromFlags(persistedFeatureFlags),
@@ -208,6 +209,7 @@ class Blocks extends React.Component {
             Blocks.defaultOptions
         );
         workspaceConfig.toolbox = this.orderedToolbox(workspaceConfig.toolbox);
+        workspaceConfig.sounds = this.ScratchBlocks.WORKSPACE_SOUNDS_ENABLED;
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
         this.updateCategoryDrag();
         setFlyoutHoverOverflow(this.workspace.getFlyout(),

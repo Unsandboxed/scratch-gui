@@ -33,7 +33,6 @@ const addons = [
     'editor-extra-keys',
     'editor-number-arrow-keys',
     'editor-searchable-dropdowns',
-    'editor-sounds',
     'editor-square-inputs',
     'editor-stage-left',
     'editor-stepping',

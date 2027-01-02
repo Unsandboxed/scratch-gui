@@ -140,6 +140,18 @@ class SettingsStore extends EventTargetShim {
                                 base[key] = value;
                             }
                         }
+                        if (result['editor-sounds']) {
+                            if (result['editor-sounds'].enabled === true) {
+                                const flagsKey = 'tw:blocklyFeatureFlags';
+                                const flags = JSON.parse(localStorage.getItem(flagsKey) || '{}');
+                                if (typeof flags.editorSounds === 'undefined') {
+                                    flags.editorSounds = true;
+                                    localStorage.setItem(flagsKey, JSON.stringify(flags));
+                                }
+                            }
+                            delete result['editor-sounds'];
+                            localStorage.setItem(SETTINGS_KEY, JSON.stringify(result));
+                        }
                     }
                 }
             }

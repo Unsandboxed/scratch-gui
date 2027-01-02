@@ -50,6 +50,7 @@ class CustomProcedures extends React.Component {
 
         const ScratchBlocks = LazyScratchBlocks.get();
         this.ScratchBlocks = ScratchBlocks;
+        workspaceConfig.sounds = ScratchBlocks.WORKSPACE_SOUNDS_ENABLED;
         // @todo This is a hack to make there be no toolbox.
         const oldDefaultToolbox = ScratchBlocks.Blocks.defaultToolbox;
         ScratchBlocks.Blocks.defaultToolbox = null;

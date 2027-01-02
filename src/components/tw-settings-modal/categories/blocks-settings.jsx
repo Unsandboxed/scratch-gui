@@ -9,6 +9,14 @@ import MotionEffect from '../motion-effect.jsx';
 import {Header, includesQuery, Setting} from '../settings-controls.jsx';
 
 const messages = defineMessages({
+    editorSounds: {
+        defaultMessage: 'Editor sound effects',
+        id: 'tw.settingsModal.editorSounds'
+    },
+    editorSoundsHelp: {
+        defaultMessage: 'Play sounds when picking up, positioning, connecting, dropping or deleting blocks.',
+        id: 'tw.settingsModal.editorSoundsHelp'
+    },
     draggingHeading: {
         defaultMessage: 'Dragging & Snapping',
         description: 'Workspace settings for moving and dropping blocks',
@@ -118,6 +126,25 @@ const BlocksSettings = props => {
             <Header>{props.intl.formatMessage(messages.draggingHeading)}</Header>
             <MotionEffect {...props} effect="wrap" />
             <MotionEffect {...props} effect="slide" />
+            {includesQuery(props.searchQuery, props.intl.formatMessage(messages.editorSounds), 'audio feedback') && (
+                <Setting
+                    active={props.blocklyFeatureFlags.editorSounds}
+                    help={props.intl.formatMessage(messages.editorSoundsHelp)}
+                    primary={(
+                        <label className={styles.label} htmlFor="settings-editorSounds">
+                            <span className={styles.checkboxLabel}>
+                                <FancyCheckbox
+                                    className={styles.checkbox}
+                                    id="settings-editorSounds"
+                                    checked={props.blocklyFeatureFlags.editorSounds}
+                                    onChange={e => props.onSetBlocklyFeatureFlag('editorSounds', e.target.checked)}
+                                />
+                                {props.intl.formatMessage(messages.editorSounds)}
+                            </span>
+                        </label>
+                    )}
+                />
+            )}
 
             {includesQuery(props.searchQuery, props.intl.formatMessage(messages.snapStrength), 'snap strength connect radius block') && (
                 <Setting

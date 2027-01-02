@@ -65,6 +65,7 @@ const TOOLBOX_FLAG_DEFAULTS = {
     enableCategoryScrollOffsetMemory: true
 };
 const BLOCK_FLAG_DEFAULTS = {
+    editorSounds: false,
     enableJoinedStackCorners: false,
     prependExtender: false,
     jellyBlocksMode: 'off',
@@ -355,6 +356,11 @@ const applyBlocklyFeatureFlags = settings => {
     Object.assign(scratchBlocks.FeatureFlags, settings);
 
     const workspace = scratchBlocks.mainWorkspace;
+    scratchBlocks.WORKSPACE_SOUNDS_ENABLED = settings.editorSounds;
+    if (settings.editorSounds && workspace && !workspace.options.hasSounds) {
+        scratchBlocks.inject.loadSounds_(workspace.options.pathToMedia, workspace);
+        workspace.options.hasSounds = true;
+    }
     if (scratchBlocks.ExtenderMutation.PREPEND_EXTENDER !== settings.prependExtender) {
         scratchBlocks.ExtenderMutation.setStartExtenderState(settings.prependExtender, workspace);
     }
